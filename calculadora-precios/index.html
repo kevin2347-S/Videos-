@@ -142,6 +142,25 @@
   .big { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; }
 
+  /* Insumos */
+  details.sup > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  details.sup > summary::-webkit-details-marker { display: none; }
+  details.sup > summary::before { content: "▸"; color: var(--muted); }
+  details.sup[open] > summary::before { content: "▾"; }
+  details.sup[open] > summary { margin-bottom: 14px; }
+  .srows { display: flex; flex-direction: column; gap: 8px; }
+  .srow, .srow-head { display: grid; grid-template-columns: minmax(0, 1fr) 130px 120px 110px 100px 34px; gap: 8px; align-items: center; }
+  .srow-head { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+  .sinfo { color: var(--muted); font-size: 0.85rem; }
+  @media (max-width: 680px) {
+    .srow-head { display: none; }
+    .srow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .srow .s-name { grid-column: 1 / -1; }
+    .srow .s-rm { grid-column: 3; grid-row: 2; }
+    .srow .s-unit { grid-column: 1; grid-row: 3; }
+    .srow .rc { grid-column: 2 / -1; grid-row: 3; }
+  }
+
   /* Controles de precio */
   .controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 8px; }
   .controls > div { min-width: 0; }
@@ -207,7 +226,7 @@
     <p id="saved" class="saved" role="status">Cambios guardados en este navegador</p>
   </header>
 
-  <p id="banner" class="banner" hidden>Los productos con la etiqueta «ejemplo» traen costos de muestra, no son los reales. Cámbialos por los tuyos y la etiqueta desaparece.</p>
+  <p id="banner" class="banner" hidden>Los insumos y productos de muestra traen costos y rendimientos inventados, no los reales. Cámbialos por los tuyos; al editarlos dejan de contar como ejemplo.</p>
 
   <div class="layout">
     <aside class="card side" aria-label="Productos y servicios">
@@ -219,9 +238,16 @@
     </aside>
 
     <main class="main">
+      <details class="card sup" id="sup-card" open>
+        <summary><h2>Mis insumos</h2><span class="hint" style="color:var(--muted);font-size:.88rem">Escribe una vez lo que compras (tóner, papel, tinta) y para cuántas copias o unidades rinde. Los productos usan estos datos.</span></summary>
+        <div class="srow-head" aria-hidden="true"><span>Insumo</span><span>Lo que pagas</span><span>Rinde para</span><span>Se cuenta en</span><span style="text-align:right">Cuesta cada una</span><span></span></div>
+        <div class="srows" id="srows"></div>
+        <div class="tools" style="margin-top:12px"><button class="btn small" id="btn-sadd" type="button">+ Agregar insumo</button></div>
+      </details>
+
       <!-- 1. Costo -->
       <section class="card" aria-labelledby="h-costo">
-        <div class="card-head"><span class="step">1</span><h2 id="h-costo">Cuánto te cuesta</h2><span class="hint">Suma lo que gastas por unidad. Si algo rinde para muchas unidades (un tóner, una resma), escribe lo que pagaste y para cuántas alcanza.</span></div>
+        <div class="card-head"><span class="step">1</span><h2 id="h-costo">Cuánto te cuesta</h2><span class="hint">Suma lo que gastas por unidad. Para tóner, papel o tinta usa «Usar un insumo» y la web calcula cuánto cuesta cada copia.</span></div>
         <div class="grid-2">
           <div>
             <label class="lbl" for="p-name">Producto o servicio</label>
@@ -244,6 +270,7 @@
             <input type="number" id="qty" min="1" step="1" inputmode="numeric">
           </div>
           <div class="tools">
+            <button class="btn small primary" id="btn-addsup" type="button">+ Usar un insumo</button>
             <button class="btn small" id="btn-add" type="button">+ Agregar costo</button>
             <button class="btn small" id="btn-dup" type="button">Duplicar</button>
             <button class="btn small danger" id="btn-del" type="button">Eliminar</button>
@@ -363,8 +390,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var nf = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
   var nf1 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
+  var nf2 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
   function money(n) {
-    var a = Math.abs(n), s = (a < 100 && a % 1 !== 0) ? nf1.format(a) : nf.format(Math.round(a));
+    var a = Math.abs(n), s = (a < 100 && a % 1 !== 0) ? nf2.format(a) : nf.format(Math.round(a));
     return (n < -0.5 ? '-$ ' : '$ ') + s;
   }
   function pct(n) { return nf1.format(n) + '%'; }
@@ -372,17 +400,27 @@
   function uid() { return Math.random().toString(36).slice(2, 9); }
 
   function P(name, cat, rows, ejemplo) {
-    return { id: uid(), name: name, category: cat, ejemplo: ejemplo !== false, rows: rows.map(function (r) { return { id: uid(), label: r[0], value: r[1], yield: r[2] || '' }; }) };
+    return { id: uid(), name: name, category: cat, ejemplo: ejemplo !== false, rows: rows.map(function (r) {
+      if (!Array.isArray(r)) { var f = SUPSEED.find(function (x) { return x.name === r.s; }); return { id: uid(), sid: f ? f.id : '', qty: r.q }; }
+      return { id: uid(), label: r[0], value: r[1], yield: r[2] || '' }; }) };
   }
   function seed() {
     return [
-      P('Fotocopia blanco y negro', 'Centro de copiado', [['Resma de papel (500 hojas)', 14000, 500], ['Tóner', 78000, 8000], ['Desgaste de la máquina', 8]]),
-      P('Impresión a color', 'Centro de copiado', [['Resma de papel (500 hojas)', 14000, 500], ['Cartuchos de tinta', 150000, 1000], ['Desgaste de la máquina', 20]]),
+      P('Fotocopia blanco y negro', 'Centro de copiado', [{ s: 'Resma de papel carta', q: 1 }, { s: 'Tóner negro', q: 1 }, ['Desgaste de la máquina', 8]]),
+      P('Impresión a color', 'Centro de copiado', [{ s: 'Resma de papel carta', q: 1 }, { s: 'Cartuchos de tinta a color', q: 1 }, ['Desgaste de la máquina', 20]]),
       P('Escaneo de documento', 'Centro de copiado', [['Tiempo de atención', 150], ['Desgaste del equipo', 20]]),
       P('Formateo de computador', 'Servicios técnicos', [['Mano de obra', 25000], ['Programas y licencias', 5000]]),
       P('Memoria USB 32 GB', 'Venta de tecnología', [['Costo al proveedor', 18000]]),
       P('Cuaderno cuadriculado', 'Papelería', [['Costo al proveedor', 4500]]),
       P('Mug personalizado', 'Personalización', [['Mug en blanco', 6000], ['Tinta de sublimación', 800], ['Papel de sublimación', 300], ['Energía', 200]])
+    ];
+  }
+  var SUPSEED = [];
+  function seedSupplies() {
+    return [
+      { id: uid(), name: 'Tóner negro', cost: 78000, yield: 8000, unit: 'copias', ejemplo: true },
+      { id: uid(), name: 'Resma de papel carta', cost: 14000, yield: 500, unit: 'hojas', ejemplo: true },
+      { id: uid(), name: 'Cartuchos de tinta a color', cost: 150000, yield: 1000, unit: 'impresiones', ejemplo: true }
     ];
   }
   function defaults() { return { mode: 'venta', step: 50, custom: 35, minMargin: 10, qty: 1, choice: '40', manual: 0, discMode: 'pct', discPct: 10, discVal: 0 }; }
@@ -394,13 +432,15 @@
         var o = JSON.parse(r);
         if (o && Array.isArray(o.products) && o.products.length && o.set) {
           o.set = Object.assign(defaults(), o.set);
+          if (!Array.isArray(o.supplies)) o.supplies = seedSupplies();
           if (!o.products.some(function (p) { return p.id === o.sel; })) o.sel = o.products[0].id;
           return o;
         }
       }
     } catch (e) {}
+    var sups = seedSupplies(); SUPSEED = sups;
     var prods = seed();
-    return { products: prods, sel: prods[0].id, set: defaults() };
+    return { products: prods, sel: prods[0].id, set: defaults(), supplies: sups };
   }
   var S = load();
   var timer = null;
@@ -418,8 +458,17 @@
   }
 
   function cur() { return S.products.find(function (p) { return p.id === S.sel; }); }
-  function rowCost(r) { var v = parseFloat(r.value) || 0, y = parseFloat(r.yield); return y > 0 ? v / y : v; }
-  function rowNote(r) { var y = parseFloat(r.yield); return y > 0 ? money(parseFloat(r.value) || 0) + ' ÷ ' + nf.format(y) : ''; }
+  function supOf(id) { return S.supplies.find(function (s) { return s.id === id; }); }
+  function supUnit(s) { var c = parseFloat(s.cost) || 0, y = parseFloat(s.yield); return y > 0 ? c / y : c; }
+  function useQty(r) { var q = parseFloat(r.qty); return isNaN(q) ? 1 : q; }
+  function rowCost(r) {
+    if (r.sid) { var s = supOf(r.sid); return s ? supUnit(s) * useQty(r) : 0; }
+    var v = parseFloat(r.value) || 0, y = parseFloat(r.yield); return y > 0 ? v / y : v;
+  }
+  function rowNote(r) {
+    if (r.sid) { var s2 = supOf(r.sid); return s2 && useQty(r) !== 1 ? money(supUnit(s2)) + ' × ' + nf2.format(useQty(r)) : ''; }
+    var y = parseFloat(r.yield); return y > 0 ? money(parseFloat(r.value) || 0) + ' ÷ ' + nf.format(y) : '';
+  }
   function costOf(p) { return p.rows.reduce(function (a, r) { return a + rowCost(r); }, 0); }
   function stepV() { return Math.max(1, +S.set.step || 1); }
   function qtyV() { return Math.max(1, Math.floor(+S.set.qty) || 1); }
@@ -462,10 +511,19 @@
       }).join('') + '</div>';
     });
     $('list').innerHTML = any ? html : '<p class="empty">No hay productos con ese nombre.</p>';
-    $('banner').hidden = !S.products.some(function (p) { return p.ejemplo; });
+    $('banner').hidden = !S.products.some(function (p) { return p.ejemplo; }) && !S.supplies.some(function (s) { return s.ejemplo; });
   }
   function renderRows() {
     $('rows').innerHTML = cur().rows.map(function (r) {
+      if (r.sid) {
+        var s = supOf(r.sid);
+        return '<div class="row" data-id="' + r.id + '">' +
+          '<select class="r-label" id="sid-' + r.id + '" data-f="sid" aria-label="Insumo">' + S.supplies.map(function (x) { return '<option value="' + x.id + '"' + (x.id === r.sid ? ' selected' : '') + '>' + esc(x.name || 'Sin nombre') + '</option>'; }).join('') + '</select>' +
+          '<div class="sinfo">' + (s ? money(parseFloat(s.cost) || 0) + ' ÷ ' + nf.format(parseFloat(s.yield) || 1) + ' ' + esc(s.unit) : 'Insumo borrado') + '</div>' +
+          '<div class="money"><input type="number" id="qty-' + r.id + '" data-f="qty" min="0" step="any" inputmode="decimal" value="' + esc(r.qty) + '" placeholder="1" aria-label="Cuánto de este insumo gasta cada unidad que vendes"><span>' + esc(s ? s.unit : '') + '</span></div>' +
+          '<div class="rc num">' + money(rowCost(r)) + '<small>' + rowNote(r) + '</small></div>' +
+          '<button type="button" class="icon r-rm" data-act="rm" aria-label="Quitar este costo">×</button></div>';
+      }
       return '<div class="row" data-id="' + r.id + '">' +
         '<input type="text" class="r-label" id="lbl-' + r.id + '" data-f="label" value="' + esc(r.label) + '" placeholder="Ej. Tóner, papel, mano de obra" aria-label="Concepto de costo">' +
         '<div class="money"><span>$</span><input type="number" id="val-' + r.id + '" data-f="value" min="0" step="any" inputmode="decimal" value="' + esc(r.value) + '" placeholder="Pagaste" aria-label="Lo que pagaste"></div>' +
@@ -566,6 +624,44 @@
   $('disc-pct').value = S.set.discPct;
   $('mode-' + S.set.mode).checked = true;
 
+  function renderSupplies() {
+    $('srows').innerHTML = S.supplies.length ? S.supplies.map(function (s) {
+      return '<div class="srow" data-id="' + s.id + '">' +
+        '<input type="text" class="s-name" id="sn-' + s.id + '" data-f="name" value="' + esc(s.name) + '" placeholder="Ej. Tóner de la fotocopiadora" aria-label="Nombre del insumo">' +
+        '<div class="money"><span>$</span><input type="number" id="sc-' + s.id + '" data-f="cost" min="0" step="any" inputmode="decimal" value="' + esc(s.cost) + '" aria-label="Lo que pagas por el insumo"></div>' +
+        '<div class="money"><input type="number" id="sy-' + s.id + '" data-f="yield" min="0" step="any" inputmode="decimal" value="' + esc(s.yield) + '" placeholder="1" aria-label="Para cuántas copias o unidades rinde"></div>' +
+        '<input type="text" class="s-unit" id="su-' + s.id + '" data-f="unit" value="' + esc(s.unit) + '" placeholder="copias" aria-label="Unidad en que se cuenta">' +
+        '<div class="rc num">' + money(supUnit(s)) + (s.ejemplo ? '<small>ejemplo</small>' : '') + '</div>' +
+        '<button type="button" class="icon s-rm" data-act="srm" aria-label="Quitar este insumo">×</button></div>';
+    }).join('') : '<p class="empty">Aún no hay insumos. Agrega el primero, por ejemplo el tóner.</p>';
+  }
+  $('srows').addEventListener('input', function (e) {
+    var row = e.target.closest('.srow'); if (!row || !e.target.dataset.f) return;
+    var s = supOf(row.dataset.id); s[e.target.dataset.f] = e.target.value; s.ejemplo = false;
+    row.querySelector('.rc').innerHTML = money(supUnit(s));
+    persist(); renderRows(); refresh();
+  });
+  $('srows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act="srm"]'); if (!b) return;
+    var id = b.closest('.srow').dataset.id, s = supOf(id);
+    S.products.forEach(function (p) {
+      p.rows.forEach(function (r) {
+        if (r.sid === id) { var u = supUnit(s) * useQty(r); delete r.sid; delete r.qty; r.label = s.name; r.value = String(Math.round(u * 100) / 100); r.yield = ''; }
+      });
+    });
+    S.supplies = S.supplies.filter(function (x) { return x.id !== id; });
+    persist(); renderSupplies(); renderRows(); refresh(); toast('Insumo quitado; los productos que lo usaban conservan su costo');
+  });
+  $('btn-sadd').addEventListener('click', function () {
+    var s = { id: uid(), name: '', cost: '', yield: '', unit: 'copias', ejemplo: false };
+    S.supplies.push(s); persist(); renderSupplies(); $('sn-' + s.id).focus();
+  });
+  $('btn-addsup').addEventListener('click', function () {
+    if (!S.supplies.length) { $('sup-card').open = true; toast('Primero agrega un insumo en «Mis insumos»'); return; }
+    cur().rows.push({ id: uid(), sid: S.supplies[0].id, qty: '' }); touch(); renderRows(); refresh();
+  });
+  $('rows').addEventListener('change', function (e) { if (e.target.dataset.f === 'sid') renderRows(); });
+
   /* ---------- Eventos ---------- */
   function touch() { cur().ejemplo = false; persist(); }
   $('list').addEventListener('click', function (e) {
@@ -598,7 +694,7 @@
     S.products.push(p); S.sel = p.id; $('q').value = ''; persist(); renderAll(); $('p-name').focus();
   });
   $('btn-dup').addEventListener('click', function () {
-    var o = cur(), p = { id: uid(), name: (o.name || 'Producto') + ' (copia)', category: o.category, ejemplo: false, rows: o.rows.map(function (r) { return { id: uid(), label: r.label, value: r.value, yield: r.yield }; }) };
+    var o = cur(), p = { id: uid(), name: (o.name || 'Producto') + ' (copia)', category: o.category, ejemplo: false, rows: o.rows.map(function (r) { return Object.assign({}, r, { id: uid() }); }) };
     S.products.push(p); S.sel = p.id; persist(); renderAll(); toast('Producto duplicado');
   });
   var delT = null;
@@ -642,6 +738,7 @@
     catch (e) { toast('No se pudo copiar'); }
   });
 
+  renderSupplies();
   renderAll();
 })();
 </script>
