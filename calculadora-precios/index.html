@@ -4,466 +4,339 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-  /* Layout: lista de productos a la izquierda; a la derecha el flujo costo -> precio -> descuento, en tarjetas apiladas. */
+  /* Layout: una sola columna, de arriba hacia abajo: producto, costo, ganancia, descuento. */
   :root {
-    --bg: #f2f4f7;
-    --surface: #ffffff;
-    --surface-2: #f6f8fb;
-    --ink: #101a24;
-    --muted: #596a7a;
-    --line: #dae1e8;
-    --accent: #1d4ed8;
-    --accent-ink: #ffffff;
-    --accent-soft: #e5ecff;
-    --good: #0b7a4b;
-    --good-soft: #dcf4e8;
-    --warn: #8f5400;
-    --warn-soft: #fdeac8;
-    --bad: #b3262d;
-    --bad-soft: #fde3e3;
-    --font-display: 'Space Grotesk', system-ui, sans-serif;
-    --font-body: 'Inter', system-ui, sans-serif;
+    --bg: #f2f4f7; --surface: #ffffff; --surface-2: #f6f8fb; --ink: #101a24; --muted: #596a7a; --line: #dae1e8;
+    --accent: #1d4ed8; --accent-ink: #ffffff; --accent-soft: #e5ecff;
+    --good: #0b7a4b; --good-soft: #dcf4e8; --warn: #8f5400; --warn-soft: #fdeac8; --bad: #b3262d; --bad-soft: #fde3e3;
+    --font-display: 'Space Grotesk', system-ui, sans-serif; --font-body: 'Inter', system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0d131a; --surface: #151d27; --surface-2: #1a2430; --ink: #e7eef5; --muted: #93a4b5;
-      --line: #263341; --accent: #7da2ff; --accent-ink: #0d131a; --accent-soft: #1b2a4a;
-      --good: #52d19c; --good-soft: #123327; --warn: #f0b44c; --warn-soft: #3a2c0f;
-      --bad: #ff7b82; --bad-soft: #3d1a1d; color-scheme: dark;
+      --bg: #0d131a; --surface: #151d27; --surface-2: #1a2430; --ink: #e7eef5; --muted: #93a4b5; --line: #263341;
+      --accent: #5b85ff; --accent-ink: #ffffff; --accent-soft: #1b2a4a;
+      --good: #52d19c; --good-soft: #123327; --warn: #f0b44c; --warn-soft: #3a2c0f; --bad: #ff7b82; --bad-soft: #3d1a1d; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0d131a; --surface: #151d27; --surface-2: #1a2430; --ink: #e7eef5; --muted: #93a4b5;
-    --line: #263341; --accent: #7da2ff; --accent-ink: #0d131a; --accent-soft: #1b2a4a;
-    --good: #52d19c; --good-soft: #123327; --warn: #f0b44c; --warn-soft: #3a2c0f;
-    --bad: #ff7b82; --bad-soft: #3d1a1d; color-scheme: dark;
+    --bg: #0d131a; --surface: #151d27; --surface-2: #1a2430; --ink: #e7eef5; --muted: #93a4b5; --line: #263341;
+    --accent: #5b85ff; --accent-ink: #ffffff; --accent-soft: #1b2a4a;
+    --good: #52d19c; --good-soft: #123327; --warn: #f0b44c; --warn-soft: #3a2c0f; --bad: #ff7b82; --bad-soft: #3d1a1d; color-scheme: dark;
   }
-
   *, *::before, *::after { box-sizing: border-box; }
   body {
-    background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
-    padding-block: 22px 48px;
+    background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+    padding-block: 22px 56px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
   h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
-  h1 { font-size: 1.75rem; letter-spacing: -0.01em; }
-  h2 { font-size: 1.1rem; }
+  h1 { font-size: 1.7rem; letter-spacing: -0.01em; }
+  h2 { font-size: 1.2rem; }
   p { margin: 0; }
   .num { font-variant-numeric: tabular-nums; }
   .muted { color: var(--muted); }
+  .small { font-size: 0.88rem; }
 
   .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-  .sub { color: var(--muted); margin-top: 2px; }
   .saved { font-size: 0.8rem; color: var(--muted); }
   .saved.bad { color: var(--bad); }
+  .banner { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
 
-  .banner {
-    background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem;
-  }
+  .tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 5px; }
+  .tabs button { flex: 1; height: 42px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 
-  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
-  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-  .main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .badge { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 700; display: grid; place-items: center; font-size: 0.9rem; }
+  .help { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
 
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
-  .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .step {
-    font-family: var(--font-display); font-weight: 700; font-size: 0.8rem; color: var(--accent-ink);
-    background: var(--accent); border-radius: 6px; padding: 1px 8px;
-  }
-  .card-head .hint { color: var(--muted); font-size: 0.88rem; }
-
-  label.lbl { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  label.lbl { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
   input[type="text"], input[type="number"], select {
-    width: 100%; height: 40px; padding: 0 10px; font: inherit; color: var(--ink);
+    width: 100%; height: 44px; padding: 0 10px; font: inherit; color: var(--ink);
     background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
   }
-  input[type="number"] { font-variant-numeric: tabular-nums; }
-  input:focus-visible, select:focus-visible, button:focus-visible, .seg input:focus-visible + span {
-    outline: 2px solid var(--accent); outline-offset: 1px;
-  }
-  .money { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding-left: 10px; gap: 4px; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .money { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding-left: 10px; gap: 4px; min-width: 0; }
   .money:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .money span { color: var(--muted); }
+  .money span { color: var(--muted); white-space: nowrap; padding-right: 10px; }
+  .money span:first-child { padding-right: 0; }
   .money input { border: 0; outline: 0 !important; background: transparent; padding-left: 4px; min-width: 0; }
-  .money.sm input { height: 34px; padding-right: 4px; }
-  .money.sm { padding-right: 8px; }
 
   button { font: inherit; cursor: pointer; }
-  .btn {
-    height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--surface); color: var(--ink); font-weight: 500;
-  }
+  .btn { height: 42px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; }
   .btn:hover { background: var(--surface-2); }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
   .btn.danger { color: var(--bad); }
   .btn.danger.confirm { background: var(--bad); color: #fff; border-color: var(--bad); }
-  .btn.small { height: 32px; padding: 0 10px; font-size: 0.85rem; }
-  .icon { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 1.1rem; line-height: 1; }
+  .btn.small { height: 36px; padding: 0 12px; font-size: 0.9rem; }
+  .icon { flex: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 1.2rem; line-height: 1; }
   .icon:hover { color: var(--bad); }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
-  /* Catalogo */
-  .side { display: flex; flex-direction: column; gap: 12px; }
-  .side-head { display: flex; gap: 8px; }
-  .list { max-height: 62vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
-  @media (max-width: 900px) { .list { max-height: 280px; } }
-  .grp-title { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
-  .item {
-    width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--ink);
+  /* Paso 1: productos */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 500; }
+  .chip:hover { background: var(--accent-soft); }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tag { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: var(--warn-soft); color: var(--warn); border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
+  .name-row { margin-top: 14px; }
+
+  /* Paso 2: costos */
+  .lines { display: flex; flex-direction: column; gap: 10px; }
+  .line { display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .l-main { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
+  .l-main select { flex: 1 1 180px; width: auto; }
+  .l-main .text { flex: 1 1 180px; width: auto; }
+  .l-main .money { flex: 0 1 170px; }
+  .l-main .qty { flex: 0 1 140px; }
+  .l-main .word { color: var(--muted); }
+  .l-note { grid-column: 1 / -1; color: var(--muted); font-size: 0.85rem; margin-top: -4px; }
+  .l-cost { font-weight: 700; font-family: var(--font-display); font-size: 1.1rem; white-space: nowrap; text-align: right; }
+  @media (max-width: 520px) {
+    .line { grid-template-columns: minmax(0, 1fr) 36px; }
+    .l-cost { grid-column: 1; grid-row: 3; text-align: left; }
+    .l-note { grid-row: 2; }
+    .line .icon { grid-column: 2; grid-row: 1; }
   }
-  .item:hover { background: var(--surface-2); }
-  .item[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent); }
-  .item .nm { min-width: 0; overflow-wrap: anywhere; }
-  .item .cs { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
-  .tag { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; background: var(--warn-soft); color: var(--warn); border-radius: 4px; padding: 1px 5px; margin-left: 6px; }
-  .empty { color: var(--muted); font-size: 0.9rem; padding: 6px 2px; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 14px; margin-top: 14px; border-top: 2px solid var(--line); }
+  .total .t { font-weight: 600; }
+  .total .v { font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; }
 
-  /* Costo */
-  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-  @media (max-width: 560px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
-  .rows { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-  .row, .rows-head { display: grid; grid-template-columns: minmax(0, 1fr) 130px 130px 100px 34px; gap: 8px; align-items: center; }
-  .rows-head { margin-top: 14px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .rc { text-align: right; font-weight: 600; white-space: nowrap; }
-  .rc small { display: block; font-weight: 400; color: var(--muted); font-size: 0.72rem; }
-  @media (max-width: 680px) {
-    .rows-head { display: none; }
-    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-    .row .r-label { grid-column: 1 / -1; }
-    .row .r-rm { grid-column: 3; grid-row: 2; }
-    .row .rc { grid-column: 1 / -1; grid-row: 3; }
-    .rc small { display: inline; margin-left: 6px; }
-  }
-  .cost-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .big { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; }
-  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* Paso 3: ganancia */
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .opt { height: 48px; min-width: 78px; padding: 0 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
+  .opt:hover { background: var(--accent-soft); }
+  .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .other { width: 130px; }
 
-  /* Resumen */
-  .summary { border-color: var(--accent); }
-  .summary .kpis { margin-bottom: 0; }
-  .summary .kpi .v { font-size: 1.6rem; }
-  .summary .note { margin: 12px 0 0; }
-  @media (min-width: 900px) and (min-height: 720px) {
-    .summary { position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 5; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
-  }
+  .result { background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 22px; margin-top: 18px; }
+  .result .lab { font-size: 0.95rem; opacity: 0.9; }
+  .result .price { font-family: var(--font-display); font-weight: 700; font-size: 3rem; line-height: 1.1; overflow-wrap: anywhere; }
+  .result .sub { margin-top: 6px; }
+  .result .sub b { font-weight: 700; }
+  .result .qtyline { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.35); font-size: 0.95rem; }
+  .qty-ask { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .qty-ask .money { width: 150px; }
+  .empty { color: var(--muted); padding: 6px 0; }
 
-  /* Insumos */
-  details.sup > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  details.sup > summary::-webkit-details-marker { display: none; }
-  details.sup > summary::before { content: "▸"; color: var(--muted); }
-  details.sup[open] > summary::before { content: "▾"; }
-  details.sup[open] > summary { margin-bottom: 14px; }
-  .srows { display: flex; flex-direction: column; gap: 8px; }
-  .srow, .srow-head { display: grid; grid-template-columns: minmax(0, 1fr) 130px 120px 110px 100px 34px; gap: 8px; align-items: center; }
-  .srow-head { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
-  .sinfo { color: var(--muted); font-size: 0.85rem; }
-  @media (max-width: 680px) {
-    .srow-head { display: none; }
-    .srow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-    .srow .s-name { grid-column: 1 / -1; }
-    .srow .s-rm { grid-column: 3; grid-row: 2; }
-    .srow .s-unit { grid-column: 1; grid-row: 3; }
-    .srow .rc { grid-column: 2 / -1; grid-row: 3; }
-  }
-
-  /* Controles de precio */
-  .controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 8px; }
-  .controls > div { min-width: 0; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg label { position: relative; }
-  .seg input { position: absolute; opacity: 0; inset: 0; }
-  .seg span { display: block; padding: 0 14px; height: 38px; line-height: 38px; font-size: 0.9rem; font-weight: 500; cursor: pointer; background: var(--surface); }
-  .seg input:checked + span { background: var(--accent); color: var(--accent-ink); }
-  .mode-hint { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
-
-  .scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  th.r, td.r { text-align: right; }
-  tr.on td { background: var(--accent-soft); }
-  td .pr { font-weight: 600; }
-  td input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
-  td .money.sm { width: 120px; }
-  #ptable .col-total { display: none; }
-  #ptable.has-qty .col-total { display: table-cell; }
-  .neg { color: var(--bad); }
-
-  .pill { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  /* Paso 4: descuento */
+  .max { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .max b { font-family: var(--font-display); }
+  .try-in { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  .try-in .money { width: 140px; }
+  .answer { margin-top: 16px; border: 2px solid var(--line); border-radius: 12px; padding: 16px; }
+  .answer .big { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1.15; }
+  .pill { display: inline-block; font-size: 0.85rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-top: 8px; }
   .pill.good { background: var(--good-soft); color: var(--good); }
   .pill.warn { background: var(--warn-soft); color: var(--warn); }
   .pill.bad { background: var(--bad-soft); color: var(--bad); }
 
-  /* Descuento */
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .kpi { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; min-width: 0; }
-  .kpi .k { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-  .kpi .v { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; overflow-wrap: anywhere; }
-  .kpi .s { font-size: 0.85rem; color: var(--muted); }
-  .kpi.hl { background: var(--accent-soft); }
-  .note { font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; }
-  .try { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
-  .try-in { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
-  .try-in > div { width: 150px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.85rem; }
-  .chip:hover { background: var(--accent-soft); border-color: var(--accent); }
-  .res { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
-  .res .k { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-  .res .v { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; }
-  .res .v.final { font-size: 1.7rem; }
-  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  h3 { font-size: 0.95rem; margin-bottom: 8px; }
+  details.adj { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; }
+  details.adj summary { cursor: pointer; font-weight: 600; }
+  .adj-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
 
-  .toast {
-    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 0.9rem; z-index: 20;
-  }
-  @media (prefers-reduced-motion: no-preference) { .btn, .chip, .item { transition: background-color .12s; } }
+  /* Insumos */
+  .sup { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .s-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .s-yield { display: flex; gap: 8px; }
+  .s-yield .money { flex: 1 1 0; }
+  .s-yield .unit { flex: 1 1 0; width: auto; }
+  .s-res { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .s-res .big { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; }
+
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 0.9rem; z-index: 20; }
+  @media (max-width: 480px) { .result .price { font-size: 2.4rem; } }
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
       <h1>Precios Tecnideas</h1>
-      <p class="sub">Del costo al precio de venta y al descuento, para cualquier producto o servicio.</p>
+      <p class="muted">Elige un producto, mira cuánto te cuesta y a cuánto venderlo.</p>
     </div>
-    <p id="saved" class="saved" role="status">Cambios guardados en este navegador</p>
+    <p id="saved" class="saved" role="status">Guardado en este navegador</p>
   </header>
 
-  <p id="banner" class="banner" hidden>Los insumos y productos de muestra traen costos y rendimientos inventados, no los reales. Cámbialos por los tuyos; al editarlos dejan de contar como ejemplo.</p>
+  <p id="banner" class="banner" hidden>Los productos e insumos con la etiqueta «ejemplo» traen números inventados. Cámbialos por los tuyos.</p>
 
-  <div class="layout">
-    <aside class="card side" aria-label="Productos y servicios">
-      <div class="side-head">
-        <input type="text" id="q" placeholder="Buscar producto" aria-label="Buscar producto">
-        <button class="btn primary" id="btn-new" type="button">Nuevo</button>
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="tab-calc" aria-selected="true" aria-controls="pane-calc">Calcular precio</button>
+    <button type="button" role="tab" id="tab-sup" aria-selected="false" aria-controls="pane-sup">Mis insumos (tóner, papel…)</button>
+  </nav>
+
+  <!-- ============ CALCULAR ============ -->
+  <div id="pane-calc" role="tabpanel" aria-labelledby="tab-calc" class="wrap" style="gap:16px">
+    <section class="card" aria-labelledby="h1">
+      <div class="card-head"><span class="badge">1</span><h2 id="h1">¿Qué vas a vender?</h2></div>
+      <p class="help">Toca un producto o crea uno nuevo.</p>
+      <div class="chips" id="prods"></div>
+      <div class="name-row">
+        <label class="lbl" for="p-name">Nombre del producto seleccionado</label>
+        <input type="text" id="p-name" placeholder="Ej. Fotocopia blanco y negro">
       </div>
-      <div class="list" id="list"></div>
-    </aside>
+      <div class="row-actions">
+        <button class="btn small primary" id="btn-new" type="button">+ Producto nuevo</button>
+        <button class="btn small" id="btn-dup" type="button">Duplicar</button>
+        <button class="btn small danger" id="btn-del" type="button">Eliminar</button>
+      </div>
+    </section>
 
-    <main class="main">
-      <section class="card summary" id="summary" aria-labelledby="h-sum">
-        <div class="card-head"><h2 id="h-sum">Resumen de <span id="sum-name"></span></h2></div>
-        <p class="empty" id="sum-empty">Agrega el costo del producto (paso 1) y elige un precio (paso 2) para ver aquí el costo final, el precio de venta y el descuento posible.</p>
-        <div id="sum-body">
-          <div class="kpis">
-            <div class="kpi"><div class="k">Costo final por unidad</div><div class="v num" id="s-cost"></div><div class="s num" id="s-cost-s"></div></div>
-            <div class="kpi hl"><div class="k">Precio de venta</div><div class="v num" id="s-price"></div><div class="s num" id="s-price-s"></div></div>
-            <div class="kpi"><div class="k">Ganancia por unidad</div><div class="v num" id="s-gain"></div><div class="s num" id="s-gain-s"></div></div>
-            <div class="kpi"><div class="k">Descuento máximo seguro</div><div class="v num" id="s-disc"></div><div class="s num" id="s-disc-s"></div></div>
-          </div>
-          <p class="note num" id="s-qty" hidden></p>
+    <section class="card" aria-labelledby="h2">
+      <div class="card-head"><span class="badge">2</span><h2 id="h2">¿Cuánto te cuesta hacer una?</h2></div>
+      <p class="help">Agrega todo lo que gastas por cada unidad. Para tóner, papel o tinta elige un insumo y la web calcula cuánto cuesta cada copia.</p>
+      <div class="lines" id="lines"></div>
+      <div class="row-actions">
+        <button class="btn small primary" id="btn-addsup" type="button">+ Insumo (tóner, papel…)</button>
+        <button class="btn small" id="btn-addown" type="button">+ Otro costo (mano de obra, etc.)</button>
+      </div>
+      <div class="total"><span class="t">Cada una te cuesta</span><span class="v num" id="cost">$ 0</span></div>
+    </section>
+
+    <section class="card" aria-labelledby="h3">
+      <div class="card-head"><span class="badge">3</span><h2 id="h3">¿Cuánto quieres ganar?</h2></div>
+      <p class="help">Ganar 40% quiere decir que de cada $ 100 que cobras, $ 40 son tuyos.</p>
+      <div class="opts" role="group" aria-label="Porcentaje de ganancia">
+        <button class="opt" type="button" data-m="20" aria-pressed="false">20%</button>
+        <button class="opt" type="button" data-m="30" aria-pressed="false">30%</button>
+        <button class="opt" type="button" data-m="40" aria-pressed="false">40%</button>
+        <button class="opt" type="button" data-m="50" aria-pressed="false">50%</button>
+        <div class="money other"><input type="number" id="m-other" min="1" max="90" step="any" inputmode="decimal" placeholder="Otro" aria-label="Otro porcentaje de ganancia"><span>%</span></div>
+      </div>
+
+      <div class="result" id="result" aria-live="polite">
+        <p class="empty" id="res-empty" style="color:inherit;opacity:.9">Agrega lo que te cuesta en el paso 2 y aquí verás a cuánto venderlo.</p>
+        <div id="res-body">
+          <div class="lab">Véndelo a</div>
+          <div class="price num" id="price"></div>
+          <div class="sub">Te cuesta <b class="num" id="r-cost"></b> y ganas <b class="num" id="r-gain"></b> por cada una.</div>
+          <div class="qtyline num" id="r-qty" hidden></div>
         </div>
-      </section>
+      </div>
+      <div class="qty-ask">
+        <label for="qty" class="small muted">¿Cuántas vas a vender?</label>
+        <div class="money"><input type="number" id="qty" min="1" step="1" inputmode="numeric"><span>unidades</span></div>
+      </div>
+    </section>
 
-      <details class="card sup" id="sup-card" open>
-        <summary><h2>Mis insumos</h2><span class="hint" style="color:var(--muted);font-size:.88rem">Escribe una vez lo que compras (tóner, papel, tinta) y para cuántas copias o unidades rinde. Los productos usan estos datos.</span></summary>
-        <div class="srow-head" aria-hidden="true"><span>Insumo</span><span>Lo que pagas</span><span>Rinde para</span><span>Se cuenta en</span><span style="text-align:right">Cuesta cada una</span><span></span></div>
-        <div class="srows" id="srows"></div>
-        <div class="tools" style="margin-top:12px"><button class="btn small" id="btn-sadd" type="button">+ Agregar insumo</button></div>
-      </details>
-
-      <!-- 1. Costo -->
-      <section class="card" aria-labelledby="h-costo">
-        <div class="card-head"><span class="step">1</span><h2 id="h-costo">Cuánto te cuesta</h2><span class="hint">Suma lo que gastas por unidad. Para tóner, papel o tinta usa «Usar un insumo» y la web calcula cuánto cuesta cada copia.</span></div>
-        <div class="grid-2">
+    <section class="card" aria-labelledby="h4">
+      <div class="card-head"><span class="badge">4</span><h2 id="h4">¿Y si haces un descuento?</h2></div>
+      <p id="d-empty" class="empty">Primero completa los pasos anteriores.</p>
+      <div id="d-body">
+        <div class="max">Puedes rebajar hasta <b class="num" id="d-max"></b> (<span class="num" id="d-max-v"></span>) y venderlo a <b class="num" id="d-max-p"></b>, y todavía ganas lo mínimo que pediste.</div>
+        <p class="help">Prueba un descuento:</p>
+        <div class="try-in">
           <div>
-            <label class="lbl" for="p-name">Producto o servicio</label>
-            <input type="text" id="p-name" placeholder="Ej. Fotocopia blanco y negro">
+            <label class="lbl" for="disc-pct">Descuento en %</label>
+            <div class="money"><input type="number" id="disc-pct" min="0" max="100" step="any" inputmode="decimal"><span>%</span></div>
           </div>
           <div>
-            <label class="lbl" for="p-cat">Categoría</label>
-            <select id="p-cat"></select>
+            <label class="lbl" for="disc-val">o en pesos</label>
+            <div class="money"><span>$</span><input type="number" id="disc-val" min="0" step="any" inputmode="decimal"></div>
           </div>
         </div>
-        <div class="rows-head" aria-hidden="true"><span>Concepto</span><span>Lo que pagaste</span><span>Rinde para</span><span style="text-align:right">Por unidad</span><span></span></div>
-        <div class="rows" id="rows"></div>
-        <div class="cost-foot">
-          <div>
-            <div class="muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Costo por unidad</div>
-            <div class="big num" id="cost-unit">$ 0</div>
-          </div>
-          <div style="width:150px">
-            <label class="lbl" for="qty">Cantidad a vender</label>
-            <input type="number" id="qty" min="1" step="1" inputmode="numeric">
-          </div>
-          <div class="tools">
-            <button class="btn small primary" id="btn-addsup" type="button">+ Usar un insumo</button>
-            <button class="btn small" id="btn-add" type="button">+ Agregar costo</button>
-            <button class="btn small" id="btn-dup" type="button">Duplicar</button>
-            <button class="btn small danger" id="btn-del" type="button">Eliminar</button>
-          </div>
+        <div class="chips" style="margin-top:12px" aria-label="Descuentos rápidos">
+          <button class="chip" type="button" data-d="5">5%</button>
+          <button class="chip" type="button" data-d="10">10%</button>
+          <button class="chip" type="button" data-d="15">15%</button>
+          <button class="chip" type="button" data-d="20">20%</button>
         </div>
-      </section>
+        <div class="answer" id="answer" aria-live="polite">
+          <div class="muted small">Con este descuento lo vendes a</div>
+          <div class="big num" id="a-final"></div>
+          <div id="a-line" class="num"></div>
+          <span class="pill" id="a-status"></span>
+          <div class="num muted small" id="a-qty" style="margin-top:8px" hidden></div>
+        </div>
+        <div class="row-actions"><button class="btn small" type="button" id="btn-copy">Copiar resumen</button></div>
+      </div>
+    </section>
 
-      <!-- 2. Precio -->
-      <section class="card" aria-labelledby="h-precio">
-        <div class="card-head"><span class="step">2</span><h2 id="h-precio">A cuánto lo vendes</h2><span class="hint">Elige el precio que vas a usar.</span></div>
-        <div class="controls">
-          <div>
-            <div class="lbl" id="lbl-mode">Cómo calcular la ganancia</div>
-            <div class="seg" role="radiogroup" aria-labelledby="lbl-mode">
-              <label><input type="radio" name="mode" id="mode-venta" value="venta"><span>Margen sobre la venta</span></label>
-              <label><input type="radio" name="mode" id="mode-costo" value="costo"><span>Recargo sobre el costo</span></label>
-            </div>
-          </div>
-          <div style="width:210px">
-            <label class="lbl" for="step">Redondear precio hacia arriba</label>
-            <select id="step">
-              <option value="1">Sin redondear</option>
-              <option value="10">A los $ 10</option>
-              <option value="50">A los $ 50</option>
-              <option value="100">A los $ 100</option>
-              <option value="500">A los $ 500</option>
-              <option value="1000">A los $ 1.000</option>
-            </select>
-          </div>
+    <details class="adj">
+      <summary>Ajustes (redondeo y ganancia mínima)</summary>
+      <div class="adj-body">
+        <div>
+          <label class="lbl" for="step">Redondear el precio hacia arriba</label>
+          <select id="step">
+            <option value="1">Sin redondear</option>
+            <option value="10">A los $ 10</option>
+            <option value="50">A los $ 50</option>
+            <option value="100">A los $ 100</option>
+            <option value="500">A los $ 500</option>
+            <option value="1000">A los $ 1.000</option>
+          </select>
         </div>
-        <p class="mode-hint" id="mode-hint"></p>
-        <div class="scroll">
-          <table id="ptable">
-            <thead><tr>
-              <th><span class="sr" style="position:absolute;left:-9999px">Usar</span></th>
-              <th id="th-obj">Margen deseado</th>
-              <th class="r">Precio por unidad</th>
-              <th class="r">Ganancia por unidad</th>
-              <th class="r">Margen real</th>
-              <th class="r col-total" id="th-total">Total</th>
-            </tr></thead>
-            <tbody id="ptbody"></tbody>
-          </table>
+        <div>
+          <label class="lbl" for="min-margin">Ganancia mínima al dar descuento</label>
+          <div class="money"><input type="number" id="min-margin" min="0" max="90" step="any" inputmode="decimal"><span>% del precio</span></div>
         </div>
-      </section>
+      </div>
+    </details>
+  </div>
 
-      <!-- 3. Descuento -->
-      <section class="card" aria-labelledby="h-desc">
-        <div class="card-head"><span class="step">3</span><h2 id="h-desc">Cuánto puedes rebajar</h2><span class="hint">Se calcula sobre el precio elegido arriba.</span></div>
-        <p class="empty" id="disc-empty">Escribe el costo del producto y elige un precio para ver el descuento posible.</p>
-        <div id="disc-body">
-          <div class="controls">
-            <div style="width:260px">
-              <label class="lbl" for="min-margin">Ganancia mínima que quieres conservar</label>
-              <div class="money"><input type="number" id="min-margin" min="0" max="95" step="any" inputmode="decimal"><span>% del precio</span></div>
-            </div>
-          </div>
-          <div class="kpis">
-            <div class="kpi"><div class="k">Precio sin descuento</div><div class="v num" id="d-base"></div><div class="s num" id="d-base-s"></div></div>
-            <div class="kpi hl"><div class="k">Descuento máximo seguro</div><div class="v num" id="d-max"></div><div class="s num" id="d-max-s"></div></div>
-            <div class="kpi"><div class="k">Antes de perder dinero</div><div class="v num" id="d-be"></div><div class="s num" id="d-be-s"></div></div>
-          </div>
-          <p class="note" id="d-note"></p>
-
-          <div class="try">
-            <h3>Probar un descuento</h3>
-            <div class="try-in">
-              <div>
-                <label class="lbl" for="disc-pct">Descuento en %</label>
-                <div class="money"><input type="number" id="disc-pct" min="0" max="100" step="any" inputmode="decimal"><span>%</span></div>
-              </div>
-              <div>
-                <label class="lbl" for="disc-val">o en pesos</label>
-                <div class="money"><span>$</span><input type="number" id="disc-val" min="0" step="any" inputmode="decimal"></div>
-              </div>
-              <div class="chips" aria-label="Descuentos rápidos">
-                <button class="chip" type="button" data-pct="5">5%</button>
-                <button class="chip" type="button" data-pct="10">10%</button>
-                <button class="chip" type="button" data-pct="15">15%</button>
-                <button class="chip" type="button" data-pct="20">20%</button>
-              </div>
-            </div>
-            <div class="res">
-              <div><div class="k">Precio final</div><div class="v final num" id="r-final"></div></div>
-              <div><div class="k">Descuento dado</div><div class="v num" id="r-val"></div><div class="muted num" id="r-pct" style="font-size:.85rem"></div></div>
-              <div><div class="k">Tu ganancia</div><div class="v num" id="r-gain"></div><div class="muted num" id="r-margin" style="font-size:.85rem"></div></div>
-              <div><div class="k">Resultado</div><div style="margin-top:4px"><span class="pill" id="r-status"></span></div></div>
-              <div class="res-total"><div class="k" id="r-tt-k">Total del pedido</div><div class="v num" id="r-total"></div><div class="muted num" id="r-gtotal" style="font-size:.85rem"></div></div>
-            </div>
-            <div class="actions">
-              <button class="btn primary" type="button" id="btn-copy">Copiar resumen</button>
-            </div>
-          </div>
-
-          <h3>Tabla de descuentos</h3>
-          <div class="scroll">
-            <table>
-              <thead><tr>
-                <th>Descuento</th><th class="r">Se rebaja</th><th class="r">Precio final</th><th class="r">Ganancia</th><th class="r">Margen</th><th>Estado</th>
-              </tr></thead>
-              <tbody id="dtbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
+  <!-- ============ INSUMOS ============ -->
+  <div id="pane-sup" role="tabpanel" aria-labelledby="tab-sup" class="wrap" hidden>
+    <section class="card" aria-labelledby="hs">
+      <h2 id="hs">Mis insumos</h2>
+      <p class="help" style="margin-top:4px">Escribe una sola vez lo que compras y para cuánto alcanza. Ejemplo: un tóner que costó $ 78.000 y alcanza para 8.000 copias. La web calcula cuánto cuesta cada copia y la usa en todos tus productos.</p>
+      <div id="srows"></div>
+      <button class="btn primary" id="btn-sadd" type="button">+ Agregar insumo</button>
+    </section>
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 (function () {
-  var KEY = 'tecnideas.precios.v1';
-  var CATS = ['Centro de copiado', 'Gestión de visas y pasaportes', 'SOAT', 'Servicios técnicos', 'Venta de tecnología', 'Papelería', 'Personalización', 'Multas y trámites', 'Otro'];
-  var KEYS = ['20', '30', '40', '50', '60', 'custom', 'manual'];
-  var DISC = [5, 10, 15, 20, 25, 30];
+  var KEY = 'tecnideas.simple.v1';
   var $ = function (id) { return document.getElementById(id); };
   var nf = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
   var nf1 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
   var nf2 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
   function money(n) {
     var a = Math.abs(n), s = (a < 100 && a % 1 !== 0) ? nf2.format(a) : nf.format(Math.round(a));
-    return (n < -0.5 ? '-$ ' : '$ ') + s;
+    return (n < -0.005 ? '-$ ' : '$ ') + s;
   }
   function pct(n) { return nf1.format(n) + '%'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function uid() { return Math.random().toString(36).slice(2, 9); }
 
-  function P(name, cat, rows, ejemplo) {
-    return { id: uid(), name: name, category: cat, ejemplo: ejemplo !== false, rows: rows.map(function (r) {
-      if (!Array.isArray(r)) { var f = SUPSEED.find(function (x) { return x.name === r.s; }); return { id: uid(), sid: f ? f.id : '', qty: r.q }; }
-      return { id: uid(), label: r[0], value: r[1], yield: r[2] || '' }; }) };
-  }
+  /* ---------- Datos ---------- */
   function seed() {
-    return [
-      P('Fotocopia blanco y negro', 'Centro de copiado', [{ s: 'Resma de papel carta', q: 1 }, { s: 'Tóner negro', q: 1 }, ['Desgaste de la máquina', 8]]),
-      P('Impresión a color', 'Centro de copiado', [{ s: 'Resma de papel carta', q: 1 }, { s: 'Cartuchos de tinta a color', q: 1 }, ['Desgaste de la máquina', 20]]),
-      P('Escaneo de documento', 'Centro de copiado', [['Tiempo de atención', 150], ['Desgaste del equipo', 20]]),
-      P('Formateo de computador', 'Servicios técnicos', [['Mano de obra', 25000], ['Programas y licencias', 5000]]),
-      P('Memoria USB 32 GB', 'Venta de tecnología', [['Costo al proveedor', 18000]]),
-      P('Cuaderno cuadriculado', 'Papelería', [['Costo al proveedor', 4500]]),
-      P('Mug personalizado', 'Personalización', [['Mug en blanco', 6000], ['Tinta de sublimación', 800], ['Papel de sublimación', 300], ['Energía', 200]])
-    ];
-  }
-  var SUPSEED = [];
-  function seedSupplies() {
-    return [
+    var sup = [
       { id: uid(), name: 'Tóner negro', cost: 78000, yield: 8000, unit: 'copias', ejemplo: true },
       { id: uid(), name: 'Resma de papel carta', cost: 14000, yield: 500, unit: 'hojas', ejemplo: true },
       { id: uid(), name: 'Cartuchos de tinta a color', cost: 150000, yield: 1000, unit: 'impresiones', ejemplo: true }
     ];
+    function id(n) { return sup.filter(function (s) { return s.name === n; })[0].id; }
+    function use(n) { return { id: uid(), sid: id(n), qty: '' }; }
+    function own(l, v) { return { id: uid(), label: l, value: v }; }
+    var prods = [
+      { id: uid(), name: 'Fotocopia blanco y negro', ejemplo: true, rows: [use('Tóner negro'), use('Resma de papel carta'), own('Desgaste de la máquina', 8)] },
+      { id: uid(), name: 'Impresión a color', ejemplo: true, rows: [use('Cartuchos de tinta a color'), use('Resma de papel carta'), own('Desgaste de la máquina', 20)] },
+      { id: uid(), name: 'Formateo de computador', ejemplo: true, rows: [own('Mano de obra', 25000), own('Programas y licencias', 5000)] },
+      { id: uid(), name: 'Memoria USB 32 GB', ejemplo: true, rows: [own('Costo al proveedor', 18000)] },
+      { id: uid(), name: 'Mug personalizado', ejemplo: true, rows: [own('Mug en blanco', 6000), own('Tinta y papel de sublimación', 1100), own('Energía', 200)] }
+    ];
+    return { products: prods, supplies: sup, sel: prods[0].id, set: defaults() };
   }
-  function defaults() { return { mode: 'venta', step: 50, custom: 35, minMargin: 10, qty: 1, choice: '40', manual: 0, discMode: 'pct', discPct: 10, discVal: 0 }; }
-
+  function defaults() { return { margin: 40, step: 50, minMargin: 10, qty: 1, discMode: 'pct', discPct: 10, discVal: 0 }; }
   function load() {
     try {
       var r = localStorage.getItem(KEY);
       if (r) {
         var o = JSON.parse(r);
-        if (o && Array.isArray(o.products) && o.products.length && o.set) {
-          o.set = Object.assign(defaults(), o.set);
-          if (!Array.isArray(o.supplies)) o.supplies = seedSupplies();
+        if (o && Array.isArray(o.products) && o.products.length && Array.isArray(o.supplies)) {
+          o.set = Object.assign(defaults(), o.set || {});
           if (!o.products.some(function (p) { return p.id === o.sel; })) o.sel = o.products[0].id;
           return o;
         }
       }
     } catch (e) {}
-    var sups = seedSupplies(); SUPSEED = sups;
-    var prods = seed();
-    return { products: prods, sel: prods[0].id, set: defaults(), supplies: sups };
+    return seed();
   }
   var S = load();
   var timer = null;
@@ -471,278 +344,156 @@
     clearTimeout(timer);
     timer = setTimeout(function () {
       var el = $('saved');
-      try { localStorage.setItem(KEY, JSON.stringify(S)); el.textContent = 'Cambios guardados en este navegador'; el.className = 'saved'; }
+      try { localStorage.setItem(KEY, JSON.stringify(S)); el.textContent = 'Guardado en este navegador'; el.className = 'saved'; }
       catch (e) { el.textContent = 'No se pudo guardar en este navegador'; el.className = 'saved bad'; }
     }, 250);
   }
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.hidden = false;
-    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2200);
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2400);
   }
 
-  function cur() { return S.products.find(function (p) { return p.id === S.sel; }); }
-  function supOf(id) { return S.supplies.find(function (s) { return s.id === id; }); }
+  /* ---------- Cálculos ---------- */
+  function cur() { return S.products.filter(function (p) { return p.id === S.sel; })[0]; }
+  function supOf(id) { return S.supplies.filter(function (s) { return s.id === id; })[0]; }
   function supUnit(s) { var c = parseFloat(s.cost) || 0, y = parseFloat(s.yield); return y > 0 ? c / y : c; }
   function useQty(r) { var q = parseFloat(r.qty); return isNaN(q) ? 1 : q; }
   function rowCost(r) {
     if (r.sid) { var s = supOf(r.sid); return s ? supUnit(s) * useQty(r) : 0; }
-    var v = parseFloat(r.value) || 0, y = parseFloat(r.yield); return y > 0 ? v / y : v;
-  }
-  function rowNote(r) {
-    if (r.sid) { var s2 = supOf(r.sid); return s2 && useQty(r) !== 1 ? money(supUnit(s2)) + ' × ' + nf2.format(useQty(r)) : ''; }
-    var y = parseFloat(r.yield); return y > 0 ? money(parseFloat(r.value) || 0) + ' ÷ ' + nf.format(y) : '';
+    return parseFloat(r.value) || 0;
   }
   function costOf(p) { return p.rows.reduce(function (a, r) { return a + rowCost(r); }, 0); }
   function stepV() { return Math.max(1, +S.set.step || 1); }
   function qtyV() { return Math.max(1, Math.floor(+S.set.qty) || 1); }
   function ceilStep(x) { return Math.ceil(x / stepV() - 1e-9) * stepV(); }
-  function calcPrice(cost, m) {
-    if (!(cost > 0)) return 0;
-    var raw = S.set.mode === 'venta' ? (m >= 100 ? Infinity : cost / (1 - m / 100)) : cost * (1 + m / 100);
-    return isFinite(raw) ? ceilStep(raw) : 0;
+  function priceFor(cost, m) {
+    if (!(cost > 0) || m >= 100) return 0;
+    return ceilStep(cost / (1 - m / 100));
   }
-  function basePrice(cost) {
-    var c = S.set.choice;
-    if (c === 'manual') return +S.set.manual || 0;
-    return calcPrice(cost, c === 'custom' ? (+S.set.custom || 0) : +c);
-  }
-  function margin(price, cost) { return price > 0 ? (price - cost) / price * 100 : 0; }
+  function marginOf(price, cost) { return price > 0 ? (price - cost) / price * 100 : 0; }
   function status(final, cost) {
-    if (!(final > 0) || final < cost - 1e-9) return { c: 'bad', t: 'Pérdida' };
-    if (margin(final, cost) < (+S.set.minMargin || 0) - 1e-9) return { c: 'warn', t: 'Bajo tu mínimo' };
-    return { c: 'good', t: 'Con ganancia' };
+    if (!(final > 0) || final < cost - 1e-9) return { c: 'bad', t: 'Pierdes dinero' };
+    if (marginOf(final, cost) < (+S.set.minMargin || 0) - 1e-9) return { c: 'warn', t: 'Ganas muy poco' };
+    return { c: 'good', t: 'Todavía ganas bien' };
   }
   function discResult(base) {
     var val;
     if (S.set.discMode === 'pct') {
-      var raw = base * (Math.max(0, +S.set.discPct || 0) / 100);
-      val = base - ceilStep(base - raw);
+      val = base - ceilStep(base * (1 - Math.max(0, +S.set.discPct || 0) / 100));
     } else { val = +S.set.discVal || 0; }
     val = Math.min(Math.max(0, val), base);
     return { val: val, final: base - val };
   }
 
-  /* ---------- Renderizado ---------- */
-  function renderList() {
-    var q = $('q').value.trim().toLowerCase(), html = '', any = false;
-    CATS.forEach(function (c) {
-      var items = S.products.filter(function (p) { return p.category === c && (!q || p.name.toLowerCase().indexOf(q) > -1); });
-      if (!items.length) return;
-      any = true;
-      html += '<div><div class="grp-title">' + esc(c) + '</div>' + items.map(function (p) {
-        return '<button type="button" class="item" data-id="' + p.id + '" aria-current="' + (p.id === S.sel) + '"><span class="nm">' + esc(p.name || 'Sin nombre') + (p.ejemplo ? '<span class="tag">ejemplo</span>' : '') + '</span><span class="cs num">' + money(costOf(p)) + '</span></button>';
-      }).join('') + '</div>';
-    });
-    $('list').innerHTML = any ? html : '<p class="empty">No hay productos con ese nombre.</p>';
+  /* ---------- Pantalla: producto ---------- */
+  function renderProducts() {
+    $('prods').innerHTML = S.products.map(function (p) {
+      return '<button type="button" class="chip" data-id="' + p.id + '" aria-pressed="' + (p.id === S.sel) + '">' + esc(p.name || 'Sin nombre') + (p.ejemplo ? '<span class="tag">ejemplo</span>' : '') + '</button>';
+    }).join('');
     $('banner').hidden = !S.products.some(function (p) { return p.ejemplo; }) && !S.supplies.some(function (s) { return s.ejemplo; });
   }
-  function renderRows() {
-    $('rows').innerHTML = cur().rows.map(function (r) {
+  function renderLines() {
+    var p = cur();
+    $('lines').innerHTML = p.rows.length ? p.rows.map(function (r) {
       if (r.sid) {
         var s = supOf(r.sid);
-        return '<div class="row" data-id="' + r.id + '">' +
-          '<select class="r-label" id="sid-' + r.id + '" data-f="sid" aria-label="Insumo">' + S.supplies.map(function (x) { return '<option value="' + x.id + '"' + (x.id === r.sid ? ' selected' : '') + '>' + esc(x.name || 'Sin nombre') + '</option>'; }).join('') + '</select>' +
-          '<div class="sinfo">' + (s ? money(parseFloat(s.cost) || 0) + ' ÷ ' + nf.format(parseFloat(s.yield) || 1) + ' ' + esc(s.unit) : 'Insumo borrado') + '</div>' +
-          '<div class="money"><input type="number" id="qty-' + r.id + '" data-f="qty" min="0" step="any" inputmode="decimal" value="' + esc(r.qty) + '" placeholder="1" aria-label="Cuánto de este insumo gasta cada unidad que vendes"><span>' + esc(s ? s.unit : '') + '</span></div>' +
-          '<div class="rc num">' + money(rowCost(r)) + '<small>' + rowNote(r) + '</small></div>' +
-          '<button type="button" class="icon r-rm" data-act="rm" aria-label="Quitar este costo">×</button></div>';
+        return '<div class="line" data-id="' + r.id + '"><div class="l-main">' +
+          '<select id="sid-' + r.id + '" data-f="sid" aria-label="Insumo">' + S.supplies.map(function (x) { return '<option value="' + x.id + '"' + (x.id === r.sid ? ' selected' : '') + '>' + esc(x.name || 'Sin nombre') + '</option>'; }).join('') + '</select>' +
+          '<span class="word">gasta</span>' +
+          '<div class="money qty"><input type="number" id="qty-' + r.id + '" data-f="qty" min="0" step="any" inputmode="decimal" value="' + esc(r.qty) + '" placeholder="1" aria-label="Cuánto de este insumo gasta cada unidad"><span>' + esc(s ? s.unit : '') + '</span></div>' +
+          '</div><div class="l-cost num">' + money(rowCost(r)) + '</div>' +
+          '<button type="button" class="icon" data-act="rm" aria-label="Quitar este costo">×</button>' +
+          '<div class="l-note num">' + (s ? esc(s.name) + ': ' + money(parseFloat(s.cost) || 0) + ' alcanza para ' + nf.format(parseFloat(s.yield) || 1) + ' ' + esc(s.unit) + ' = ' + money(supUnit(s)) + ' cada una' : 'Este insumo ya no existe') + '</div></div>';
       }
-      return '<div class="row" data-id="' + r.id + '">' +
-        '<input type="text" class="r-label" id="lbl-' + r.id + '" data-f="label" value="' + esc(r.label) + '" placeholder="Ej. Tóner, papel, mano de obra" aria-label="Concepto de costo">' +
-        '<div class="money"><span>$</span><input type="number" id="val-' + r.id + '" data-f="value" min="0" step="any" inputmode="decimal" value="' + esc(r.value) + '" placeholder="Pagaste" aria-label="Lo que pagaste"></div>' +
-        '<div class="money"><input type="number" id="yld-' + r.id + '" data-f="yield" min="0" step="any" inputmode="decimal" value="' + esc(r.yield) + '" placeholder="1" aria-label="Para cuántas unidades alcanza (copias, hojas, piezas)"><span>unid.</span></div>' +
-        '<div class="rc num">' + money(rowCost(r)) + '<small>' + rowNote(r) + '</small></div>' +
-        '<button type="button" class="icon r-rm" data-act="rm" aria-label="Quitar este costo">×</button></div>';
-    }).join('');
+      return '<div class="line" data-id="' + r.id + '"><div class="l-main">' +
+        '<input type="text" class="text" id="lbl-' + r.id + '" data-f="label" value="' + esc(r.label) + '" placeholder="Ej. Mano de obra" aria-label="Qué es este costo">' +
+        '<div class="money"><span>$</span><input type="number" id="val-' + r.id + '" data-f="value" min="0" step="any" inputmode="decimal" value="' + esc(r.value) + '" placeholder="Valor" aria-label="Cuánto cuesta por unidad"></div>' +
+        '</div><div class="l-cost num">' + money(rowCost(r)) + '</div>' +
+        '<button type="button" class="icon" data-act="rm" aria-label="Quitar este costo">×</button></div>';
+    }).join('') : '<p class="empty">Todavía no hay costos. Agrega el primero con los botones de abajo.</p>';
   }
-  function renderTotals() {
-    $('cost-unit').textContent = money(costOf(cur()));
+  function renderNumbers() {
+    var p = cur(), cost = costOf(p), m = +S.set.margin || 0, q = qtyV();
+    $('cost').textContent = money(cost);
+    document.querySelectorAll('.opt').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.m === m)); });
+    var preset = [20, 30, 40, 50].indexOf(m) > -1;
+    if (document.activeElement !== $('m-other')) $('m-other').value = preset ? '' : m;
+
+    var price = priceFor(cost, m), ok = price > 0;
+    $('res-empty').hidden = ok; $('res-body').hidden = !ok;
+    if (ok) {
+      $('price').textContent = money(price);
+      $('r-cost').textContent = money(cost);
+      $('r-gain').textContent = money(price - cost);
+      $('r-qty').hidden = q === 1;
+      $('r-qty').textContent = 'Si vendes ' + nf.format(q) + ': recibes ' + money(price * q) + ', gastas ' + money(cost * q) + ' y ganas ' + money((price - cost) * q) + '.';
+    }
+
+    var showD = ok;
+    $('d-empty').hidden = showD; $('d-body').hidden = !showD;
+    if (!showD) return;
+    var minM = Math.min(Math.max(+S.set.minMargin || 0, 0), 90);
+    var maxVal = Math.max(0, price - ceilStep(cost / (1 - minM / 100)));
+    $('d-max').textContent = pct(maxVal / price * 100);
+    $('d-max-v').textContent = money(maxVal);
+    $('d-max-p').textContent = money(price - maxVal);
+
+    var res = discResult(price), st = status(res.final, cost);
+    $('a-final').textContent = money(res.final);
+    $('a-line').textContent = 'Rebajas ' + money(res.val) + ' (' + pct(res.val / price * 100) + '). Te cuesta ' + money(cost) + ' y ganas ' + money(res.final - cost) + ' por cada una.';
+    $('a-status').textContent = st.t; $('a-status').className = 'pill ' + st.c;
+    $('a-qty').hidden = q === 1;
+    $('a-qty').textContent = 'Con ' + nf.format(q) + ' unidades ganas ' + money((res.final - cost) * q) + ' en total.';
+    if (S.set.discMode === 'pct') { if (document.activeElement !== $('disc-val')) $('disc-val').value = res.val ? Math.round(res.val * 100) / 100 : ''; }
+    else if (document.activeElement !== $('disc-pct')) $('disc-pct').value = res.val ? Math.round(res.val / price * 1000) / 10 : '';
   }
-  function renderPrices() {
-    var cost = costOf(cur()), q = qtyV(), mode = S.set.mode;
-    $('ptable').classList.toggle('has-qty', q > 1);
-    $('th-total').textContent = 'Total × ' + nf.format(q);
-    $('th-obj').textContent = mode === 'venta' ? 'Margen deseado' : 'Recargo deseado';
-    $('mode-hint').textContent = mode === 'venta'
-      ? 'El porcentaje se calcula sobre lo que cobras: con un margen del 40%, de cada $ 100 que cobras $ 40 son ganancia.'
-      : 'El porcentaje se suma al costo: con un recargo del 40%, un producto de $ 100 de costo se vende en $ 140.';
-    KEYS.forEach(function (k) {
-      var price = k === 'manual' ? (+S.set.manual || 0) : calcPrice(cost, k === 'custom' ? (+S.set.custom || 0) : +k);
-      var ok = price > 0;
-      if (k !== 'manual') $('pc-' + k).textContent = ok ? money(price) : '—';
-      $('pg-' + k).textContent = ok ? money(price - cost) : '—';
-      $('pr-' + k).textContent = ok ? pct(margin(price, cost)) : '—';
-      $('pr-' + k).classList.toggle('neg', ok && price < cost);
-      $('pg-' + k).classList.toggle('neg', ok && price < cost);
-      $('pt-' + k).textContent = ok ? money(price * q) : '—';
-      var on = S.set.choice === k;
-      $('ch-' + k).checked = on;
-      $('tr-' + k).classList.toggle('on', on);
+  function updateLineCosts() {
+    var p = cur();
+    p.rows.forEach(function (r) {
+      var el = document.querySelector('.line[data-id="' + r.id + '"] .l-cost');
+      if (el) el.textContent = money(rowCost(r));
     });
   }
-  function renderDiscount() {
-    var p = cur(), cost = costOf(p), base = basePrice(cost), q = qtyV();
-    var empty = !(cost > 0 && base > 0);
-    $('disc-empty').hidden = !empty; $('disc-body').hidden = empty;
-    if (empty) return;
-    var minM = Math.min(Math.max(+S.set.minMargin || 0, 0), 95);
-    var minPrice = ceilStep(cost / (1 - minM / 100));
-    var maxVal = Math.max(0, base - minPrice);
-    var be = Math.max(0, base - cost);
-    $('d-base').textContent = money(base);
-    $('d-base-s').textContent = 'Ganancia ' + money(base - cost) + ' · margen ' + pct(margin(base, cost));
-    $('d-max').textContent = pct(maxVal / base * 100);
-    $('d-max-s').textContent = 'Rebajas hasta ' + money(maxVal) + ' y cobras ' + money(base - maxVal);
-    $('d-be').textContent = pct(be / base * 100);
-    $('d-be-s').textContent = 'Hasta ' + money(be) + ' de rebaja; cobras ' + money(base - be);
-    $('d-note').textContent = maxVal > 0
-      ? 'Con una ganancia mínima de ' + pct(minM) + ' sobre el precio, no conviene cobrar menos de ' + money(minPrice) + '.'
-      : 'Con este precio no hay espacio para rebajar sin bajar de tu ganancia mínima de ' + pct(minM) + '. Sube el precio o baja el mínimo.';
-
-    var res = discResult(base);
-    var st = status(res.final, cost);
-    $('r-final').textContent = money(res.final);
-    $('r-val').textContent = money(res.val);
-    $('r-pct').textContent = pct(res.val / base * 100) + ' del precio';
-    $('r-gain').textContent = money(res.final - cost);
-    $('r-margin').textContent = 'Margen ' + pct(margin(res.final, cost));
-    $('r-status').textContent = st.t; $('r-status').className = 'pill ' + st.c;
-    var showTot = q > 1;
-    document.querySelector('.res-total').hidden = !showTot;
-    $('r-tt-k').textContent = 'Total de ' + nf.format(q) + ' unidades';
-    $('r-total').textContent = money(res.final * q);
-    $('r-gtotal').textContent = 'Ganancia total ' + money((res.final - cost) * q);
-    if (S.set.discMode === 'pct') { if (document.activeElement !== $('disc-val')) $('disc-val').value = res.val ? Math.round(res.val * 100) / 100 : ''; }
-    else if (document.activeElement !== $('disc-pct')) $('disc-pct').value = res.val ? Math.round(res.val / base * 1000) / 10 : '';
-
-    $('dtbody').innerHTML = DISC.map(function (d) {
-      var f = ceilStep(base * (1 - d / 100)), v = base - f, s = status(f, cost);
-      return '<tr><td>' + d + '%</td><td class="r">' + money(v) + '</td><td class="r"><span class="pr">' + money(f) + '</span></td><td class="r' + (f < cost ? ' neg' : '') + '">' + money(f - cost) + '</td><td class="r' + (f < cost ? ' neg' : '') + '">' + pct(margin(f, cost)) + '</td><td><span class="pill ' + s.c + '">' + s.t + '</span></td></tr>';
-    }).join('');
-  }
-  function choiceText() {
-    var c = S.set.choice, w = S.set.mode === 'venta' ? 'margen' : 'recargo';
-    if (c === 'manual') return 'el precio que escribiste';
-    return w + ' del ' + pct(c === 'custom' ? (+S.set.custom || 0) : +c);
-  }
-  function renderSummary() {
-    var p = cur(), cost = costOf(p), base = basePrice(cost), q = qtyV();
-    $('sum-name').textContent = p.name || 'producto sin nombre';
-    var ok = cost > 0 && base > 0;
-    $('sum-empty').hidden = ok; $('sum-body').hidden = !ok;
-    if (!ok) return;
-    var minM = Math.min(Math.max(+S.set.minMargin || 0, 0), 95);
-    var maxVal = Math.max(0, base - ceilStep(cost / (1 - minM / 100)));
-    var n = p.rows.filter(function (r) { return rowCost(r) > 0; }).length;
-    $('s-cost').textContent = money(cost);
-    $('s-cost-s').textContent = 'Suma de ' + n + (n === 1 ? ' costo' : ' costos');
-    $('s-price').textContent = money(base);
-    $('s-price-s').textContent = 'Con ' + choiceText() + ' (paso 2)';
-    $('s-gain').textContent = money(base - cost);
-    $('s-gain-s').textContent = 'Margen real ' + pct(margin(base, cost));
-    $('s-disc').textContent = pct(maxVal / base * 100);
-    $('s-disc-s').textContent = maxVal > 0 ? 'Hasta ' + money(maxVal) + ' · cobras mínimo ' + money(base - maxVal) : 'Sin espacio para rebajar';
-    $('s-qty').hidden = q === 1;
-    $('s-qty').textContent = 'Pedido de ' + nf.format(q) + ' unidades: costo ' + money(cost * q) + ' · vendes ' + money(base * q) + ' · ganancia ' + money((base - cost) * q);
-  }
-  function refresh() { renderList(); renderTotals(); renderPrices(); renderDiscount(); renderSummary(); }
   function renderAll() {
-    var p = cur();
-    $('p-name').value = p.name; $('p-cat').value = p.category;
-    renderRows();
+    $('p-name').value = cur().name;
+    renderProducts(); renderLines(); renderNumbers();
     $('qty').value = S.set.qty;
-    refresh();
   }
 
-  /* ---------- Inicio ---------- */
-  $('p-cat').innerHTML = CATS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
-  $('ptbody').innerHTML = KEYS.map(function (k) {
-    var obj = k === 'custom'
-      ? '<div class="money sm"><input type="number" id="custom" min="0" max="99" step="any" inputmode="decimal" aria-label="Otro porcentaje"><span>%</span></div>'
-      : (k === 'manual' ? 'Mi precio' : k + '%');
-    var price = k === 'manual'
-      ? '<div class="money sm" style="margin-left:auto"><span>$</span><input type="number" id="manual" min="0" step="any" inputmode="decimal" aria-label="Precio que quiero cobrar"></div>'
-      : '<span class="pr" id="pc-' + k + '"></span>';
-    return '<tr id="tr-' + k + '"><td><input type="radio" name="choice" id="ch-' + k + '" value="' + k + '" aria-label="Usar este precio"></td><td>' + obj + '</td><td class="r">' + price + '</td><td class="r" id="pg-' + k + '"></td><td class="r" id="pr-' + k + '"></td><td class="r col-total" id="pt-' + k + '"></td></tr>';
-  }).join('');
-  $('custom').value = S.set.custom;
-  $('manual').value = S.set.manual || '';
-  $('step').value = String(S.set.step);
-  $('min-margin').value = S.set.minMargin;
-  $('disc-pct').value = S.set.discPct;
-  $('mode-' + S.set.mode).checked = true;
-
+  /* ---------- Pantalla: insumos ---------- */
   function renderSupplies() {
     $('srows').innerHTML = S.supplies.length ? S.supplies.map(function (s) {
-      return '<div class="srow" data-id="' + s.id + '">' +
-        '<input type="text" class="s-name" id="sn-' + s.id + '" data-f="name" value="' + esc(s.name) + '" placeholder="Ej. Tóner de la fotocopiadora" aria-label="Nombre del insumo">' +
-        '<div class="money"><span>$</span><input type="number" id="sc-' + s.id + '" data-f="cost" min="0" step="any" inputmode="decimal" value="' + esc(s.cost) + '" aria-label="Lo que pagas por el insumo"></div>' +
-        '<div class="money"><input type="number" id="sy-' + s.id + '" data-f="yield" min="0" step="any" inputmode="decimal" value="' + esc(s.yield) + '" placeholder="1" aria-label="Para cuántas copias o unidades rinde"></div>' +
-        '<input type="text" class="s-unit" id="su-' + s.id + '" data-f="unit" value="' + esc(s.unit) + '" placeholder="copias" aria-label="Unidad en que se cuenta">' +
-        '<div class="rc num">' + money(supUnit(s)) + (s.ejemplo ? '<small>ejemplo</small>' : '') + '</div>' +
-        '<button type="button" class="icon s-rm" data-act="srm" aria-label="Quitar este insumo">×</button></div>';
+      return '<div class="sup" data-id="' + s.id + '"><div class="s-grid">' +
+        '<div><label class="lbl" for="sn-' + s.id + '">¿Qué compraste?</label><input type="text" id="sn-' + s.id + '" data-f="name" value="' + esc(s.name) + '" placeholder="Ej. Tóner de la fotocopiadora"></div>' +
+        '<div><label class="lbl" for="sc-' + s.id + '">¿Cuánto pagaste?</label><div class="money"><span>$</span><input type="number" id="sc-' + s.id + '" data-f="cost" min="0" step="any" inputmode="decimal" value="' + esc(s.cost) + '"></div></div>' +
+        '<div><label class="lbl" for="sy-' + s.id + '">¿Para cuánto alcanza?</label><div class="s-yield"><div class="money"><input type="number" id="sy-' + s.id + '" data-f="yield" min="0" step="any" inputmode="decimal" value="' + esc(s.yield) + '" placeholder="Cantidad"></div><input type="text" class="unit" id="su-' + s.id + '" data-f="unit" value="' + esc(s.unit) + '" placeholder="copias" aria-label="En qué se cuenta (copias, hojas…)"></div></div>' +
+        '</div><div class="s-res"><div class="muted">Cada una te cuesta <span class="big num">' + money(supUnit(s)) + '</span>' + (s.ejemplo ? '<span class="tag">ejemplo</span>' : '') + '</div>' +
+        '<button type="button" class="btn small danger" data-act="srm">Quitar insumo</button></div></div>';
     }).join('') : '<p class="empty">Aún no hay insumos. Agrega el primero, por ejemplo el tóner.</p>';
   }
-  $('srows').addEventListener('input', function (e) {
-    var row = e.target.closest('.srow'); if (!row || !e.target.dataset.f) return;
-    var s = supOf(row.dataset.id); s[e.target.dataset.f] = e.target.value; s.ejemplo = false;
-    row.querySelector('.rc').innerHTML = money(supUnit(s));
-    persist(); renderRows(); refresh();
-  });
-  $('srows').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act="srm"]'); if (!b) return;
-    var id = b.closest('.srow').dataset.id, s = supOf(id);
-    S.products.forEach(function (p) {
-      p.rows.forEach(function (r) {
-        if (r.sid === id) { var u = supUnit(s) * useQty(r); delete r.sid; delete r.qty; r.label = s.name; r.value = String(Math.round(u * 100) / 100); r.yield = ''; }
-      });
-    });
-    S.supplies = S.supplies.filter(function (x) { return x.id !== id; });
-    persist(); renderSupplies(); renderRows(); refresh(); toast('Insumo quitado; los productos que lo usaban conservan su costo');
-  });
-  $('btn-sadd').addEventListener('click', function () {
-    var s = { id: uid(), name: '', cost: '', yield: '', unit: 'copias', ejemplo: false };
-    S.supplies.push(s); persist(); renderSupplies(); $('sn-' + s.id).focus();
-  });
-  $('btn-addsup').addEventListener('click', function () {
-    if (!S.supplies.length) { $('sup-card').open = true; toast('Primero agrega un insumo en «Mis insumos»'); return; }
-    cur().rows.push({ id: uid(), sid: S.supplies[0].id, qty: '' }); touch(); renderRows(); refresh();
-  });
-  $('rows').addEventListener('change', function (e) { if (e.target.dataset.f === 'sid') renderRows(); });
 
   /* ---------- Eventos ---------- */
   function touch() { cur().ejemplo = false; persist(); }
-  $('list').addEventListener('click', function (e) {
-    var b = e.target.closest('.item'); if (!b) return;
+  function show(tab) {
+    var calc = tab === 'calc';
+    $('pane-calc').hidden = !calc; $('pane-sup').hidden = calc;
+    $('tab-calc').setAttribute('aria-selected', String(calc)); $('tab-sup').setAttribute('aria-selected', String(!calc));
+    if (calc) { renderLines(); renderNumbers(); }
+  }
+  $('tab-calc').addEventListener('click', function () { show('calc'); });
+  $('tab-sup').addEventListener('click', function () { show('sup'); });
+
+  $('prods').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
     S.sel = b.dataset.id; persist(); renderAll();
   });
-  $('q').addEventListener('input', renderList);
-  $('p-name').addEventListener('input', function (e) { cur().name = e.target.value; touch(); renderList(); });
-  $('p-cat').addEventListener('change', function (e) { cur().category = e.target.value; touch(); renderList(); });
-  $('rows').addEventListener('input', function (e) {
-    var row = e.target.closest('.row'); if (!row || !e.target.dataset.f) return;
-    var rr = cur().rows.find(function (r) { return r.id === row.dataset.id; });
-    rr[e.target.dataset.f] = e.target.value;
-    row.querySelector('.rc').innerHTML = money(rowCost(rr)) + '<small>' + rowNote(rr) + '</small>';
-    touch(); refresh();
-  });
-  $('rows').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act="rm"]'); if (!b) return;
-    var p = cur(), id = b.closest('.row').dataset.id;
-    p.rows = p.rows.filter(function (r) { return r.id !== id; });
-    if (!p.rows.length) p.rows.push({ id: uid(), label: '', value: '' });
-    touch(); renderRows(); refresh();
-  });
-  $('btn-add').addEventListener('click', function () {
-    var r = { id: uid(), label: '', value: '' }; cur().rows.push(r); touch(); renderRows(); refresh();
-    $('lbl-' + r.id).focus();
-  });
+  $('p-name').addEventListener('input', function (e) { cur().name = e.target.value; touch(); renderProducts(); });
   $('btn-new').addEventListener('click', function () {
-    var p = { id: uid(), name: '', category: 'Otro', ejemplo: false, rows: [{ id: uid(), label: 'Costo del producto', value: '' }] };
-    S.products.push(p); S.sel = p.id; $('q').value = ''; persist(); renderAll(); $('p-name').focus();
+    var p = { id: uid(), name: '', ejemplo: false, rows: [{ id: uid(), label: '', value: '' }] };
+    S.products.push(p); S.sel = p.id; persist(); renderAll(); $('p-name').focus();
   });
   $('btn-dup').addEventListener('click', function () {
-    var o = cur(), p = { id: uid(), name: (o.name || 'Producto') + ' (copia)', category: o.category, ejemplo: false, rows: o.rows.map(function (r) { return Object.assign({}, r, { id: uid() }); }) };
+    var o = cur(), p = { id: uid(), name: (o.name || 'Producto') + ' (copia)', ejemplo: false, rows: o.rows.map(function (r) { return Object.assign({}, r, { id: uid() }); }) };
     S.products.push(p); S.sel = p.id; persist(); renderAll(); toast('Producto duplicado');
   });
   var delT = null;
@@ -754,38 +505,83 @@
     }
     clearTimeout(delT); b.classList.remove('confirm'); b.textContent = 'Eliminar';
     S.products = S.products.filter(function (p) { return p.id !== S.sel; });
-    if (!S.products.length) S.products.push({ id: uid(), name: '', category: 'Otro', ejemplo: false, rows: [{ id: uid(), label: 'Costo del producto', value: '' }] });
+    if (!S.products.length) S.products.push({ id: uid(), name: '', ejemplo: false, rows: [{ id: uid(), label: '', value: '' }] });
     S.sel = S.products[0].id; persist(); renderAll(); toast('Producto eliminado');
   });
-  $('qty').addEventListener('input', function (e) { S.set.qty = e.target.value; persist(); refresh(); });
-  document.querySelectorAll('input[name="mode"]').forEach(function (r) {
-    r.addEventListener('change', function () { S.set.mode = r.value; persist(); refresh(); });
+
+  $('lines').addEventListener('input', function (e) {
+    var row = e.target.closest('.line'); if (!row || !e.target.dataset.f) return;
+    var r = cur().rows.filter(function (x) { return x.id === row.dataset.id; })[0];
+    r[e.target.dataset.f] = e.target.value;
+    touch(); updateLineCosts(); renderProducts(); renderNumbers();
   });
-  $('step').addEventListener('change', function (e) { S.set.step = +e.target.value; persist(); refresh(); });
-  $('ptbody').addEventListener('change', function (e) {
-    if (e.target.name === 'choice') { S.set.choice = e.target.value; persist(); refresh(); }
+  $('lines').addEventListener('change', function (e) { if (e.target.dataset.f === 'sid') { renderLines(); renderNumbers(); } });
+  $('lines').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act="rm"]'); if (!b) return;
+    var p = cur(), id = b.closest('.line').dataset.id;
+    p.rows = p.rows.filter(function (r) { return r.id !== id; });
+    touch(); renderProducts(); renderLines(); renderNumbers();
   });
-  $('custom').addEventListener('input', function (e) { S.set.custom = +e.target.value || 0; S.set.choice = 'custom'; persist(); refresh(); });
-  $('manual').addEventListener('input', function (e) { S.set.manual = +e.target.value || 0; S.set.choice = 'manual'; persist(); refresh(); });
-  $('min-margin').addEventListener('input', function (e) { S.set.minMargin = +e.target.value || 0; persist(); refresh(); });
-  $('disc-pct').addEventListener('input', function (e) { S.set.discMode = 'pct'; S.set.discPct = +e.target.value || 0; persist(); renderDiscount(); });
-  $('disc-val').addEventListener('input', function (e) { S.set.discMode = 'val'; S.set.discVal = +e.target.value || 0; persist(); renderDiscount(); });
-  document.querySelectorAll('.chip').forEach(function (c) {
-    c.addEventListener('click', function () {
-      S.set.discMode = 'pct'; S.set.discPct = +c.dataset.pct; $('disc-pct').value = c.dataset.pct; persist(); renderDiscount();
-    });
+  $('btn-addsup').addEventListener('click', function () {
+    if (!S.supplies.length) { show('sup'); toast('Primero agrega un insumo, por ejemplo el tóner'); return; }
+    cur().rows.push({ id: uid(), sid: S.supplies[0].id, qty: '' }); touch(); renderProducts(); renderLines(); renderNumbers();
+  });
+  $('btn-addown').addEventListener('click', function () {
+    var r = { id: uid(), label: '', value: '' }; cur().rows.push(r); touch(); renderProducts(); renderLines(); renderNumbers();
+    $('lbl-' + r.id).focus();
+  });
+
+  document.querySelectorAll('.opt').forEach(function (b) {
+    b.addEventListener('click', function () { S.set.margin = +b.dataset.m; $('m-other').value = ''; persist(); renderNumbers(); });
+  });
+  $('m-other').addEventListener('input', function (e) {
+    var v = Math.min(+e.target.value || 0, 90); if (v > 0) { S.set.margin = v; persist(); renderNumbers(); }
+  });
+  $('qty').addEventListener('input', function (e) { S.set.qty = e.target.value; persist(); renderNumbers(); });
+  $('step').addEventListener('change', function (e) { S.set.step = +e.target.value; persist(); renderNumbers(); });
+  $('min-margin').addEventListener('input', function (e) { S.set.minMargin = +e.target.value || 0; persist(); renderNumbers(); });
+  $('disc-pct').addEventListener('input', function (e) { S.set.discMode = 'pct'; S.set.discPct = +e.target.value || 0; persist(); renderNumbers(); });
+  $('disc-val').addEventListener('input', function (e) { S.set.discMode = 'val'; S.set.discVal = +e.target.value || 0; persist(); renderNumbers(); });
+  document.querySelectorAll('[data-d]').forEach(function (c) {
+    c.addEventListener('click', function () { S.set.discMode = 'pct'; S.set.discPct = +c.dataset.d; $('disc-pct').value = c.dataset.d; persist(); renderNumbers(); });
   });
   $('btn-copy').addEventListener('click', function () {
-    var p = cur(), cost = costOf(p), base = basePrice(cost), res = discResult(base), q = qtyV();
-    var lines = [p.name || 'Producto', 'Costo por unidad: ' + money(cost), 'Precio de venta: ' + money(base) + ' (margen ' + pct(margin(base, cost)) + ')'];
-    if (res.val > 0) lines.push('Descuento: ' + pct(res.val / base * 100) + ' (' + money(res.val) + ')');
+    var p = cur(), cost = costOf(p), price = priceFor(cost, +S.set.margin || 0), res = discResult(price), q = qtyV();
+    var lines = [p.name || 'Producto', 'Costo por unidad: ' + money(cost), 'Precio de venta: ' + money(price)];
+    if (res.val > 0) lines.push('Descuento: ' + pct(res.val / price * 100) + ' (' + money(res.val) + ')');
     lines.push('Precio final: ' + money(res.final) + ' · ganancia ' + money(res.final - cost));
     if (q > 1) lines.push('Total de ' + nf.format(q) + ' unidades: ' + money(res.final * q));
     var text = lines.join('\n');
     try { navigator.clipboard.writeText(text).then(function () { toast('Resumen copiado'); }, function () { toast('No se pudo copiar'); }); }
-    catch (e) { toast('No se pudo copiar'); }
+    catch (err) { toast('No se pudo copiar'); }
   });
 
+  $('srows').addEventListener('input', function (e) {
+    var row = e.target.closest('.sup'); if (!row || !e.target.dataset.f) return;
+    var s = supOf(row.dataset.id); s[e.target.dataset.f] = e.target.value; s.ejemplo = false;
+    row.querySelector('.big').textContent = money(supUnit(s));
+    var tg = row.querySelector('.s-res .tag'); if (tg) tg.remove();
+    persist(); renderProducts();
+  });
+  $('srows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act="srm"]'); if (!b) return;
+    var id = b.closest('.sup').dataset.id, s = supOf(id);
+    S.products.forEach(function (p) {
+      p.rows.forEach(function (r) {
+        if (r.sid === id) { var u = supUnit(s) * useQty(r); delete r.sid; delete r.qty; r.label = s.name; r.value = String(Math.round(u * 100) / 100); }
+      });
+    });
+    S.supplies = S.supplies.filter(function (x) { return x.id !== id; });
+    persist(); renderSupplies(); renderProducts(); toast('Insumo quitado. Los productos que lo usaban conservan su costo.');
+  });
+  $('btn-sadd').addEventListener('click', function () {
+    var s = { id: uid(), name: '', cost: '', yield: '', unit: 'copias', ejemplo: false };
+    S.supplies.push(s); persist(); renderSupplies(); $('sn-' + s.id).focus();
+  });
+
+  $('step').value = String(S.set.step);
+  $('min-margin').value = S.set.minMargin;
+  $('disc-pct').value = S.set.discPct;
   renderSupplies();
   renderAll();
 })();
