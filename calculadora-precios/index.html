@@ -125,9 +125,19 @@
   /* Costo */
   .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   @media (max-width: 560px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
-  .rows { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-  .row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 34px; gap: 8px; align-items: center; }
-  @media (max-width: 420px) { .row { grid-template-columns: minmax(0, 1fr) 112px 34px; } }
+  .rows { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .row, .rows-head { display: grid; grid-template-columns: minmax(0, 1fr) 130px 130px 100px 34px; gap: 8px; align-items: center; }
+  .rows-head { margin-top: 14px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .rc { text-align: right; font-weight: 600; white-space: nowrap; }
+  .rc small { display: block; font-weight: 400; color: var(--muted); font-size: 0.72rem; }
+  @media (max-width: 680px) {
+    .rows-head { display: none; }
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .row .r-label { grid-column: 1 / -1; }
+    .row .r-rm { grid-column: 3; grid-row: 2; }
+    .row .rc { grid-column: 1 / -1; grid-row: 3; }
+    .rc small { display: inline; margin-left: 6px; }
+  }
   .cost-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
   .big { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -211,7 +221,7 @@
     <main class="main">
       <!-- 1. Costo -->
       <section class="card" aria-labelledby="h-costo">
-        <div class="card-head"><span class="step">1</span><h2 id="h-costo">Cuánto te cuesta</h2><span class="hint">Suma todo lo que gastas para entregar una unidad.</span></div>
+        <div class="card-head"><span class="step">1</span><h2 id="h-costo">Cuánto te cuesta</h2><span class="hint">Suma lo que gastas por unidad. Si algo rinde para muchas unidades (un tóner, una resma), escribe lo que pagaste y para cuántas alcanza.</span></div>
         <div class="grid-2">
           <div>
             <label class="lbl" for="p-name">Producto o servicio</label>
@@ -222,6 +232,7 @@
             <select id="p-cat"></select>
           </div>
         </div>
+        <div class="rows-head" aria-hidden="true"><span>Concepto</span><span>Lo que pagaste</span><span>Rinde para</span><span style="text-align:right">Por unidad</span><span></span></div>
         <div class="rows" id="rows"></div>
         <div class="cost-foot">
           <div>
@@ -361,12 +372,12 @@
   function uid() { return Math.random().toString(36).slice(2, 9); }
 
   function P(name, cat, rows, ejemplo) {
-    return { id: uid(), name: name, category: cat, ejemplo: ejemplo !== false, rows: rows.map(function (r) { return { id: uid(), label: r[0], value: r[1] }; }) };
+    return { id: uid(), name: name, category: cat, ejemplo: ejemplo !== false, rows: rows.map(function (r) { return { id: uid(), label: r[0], value: r[1], yield: r[2] || '' }; }) };
   }
   function seed() {
     return [
-      P('Fotocopia blanco y negro', 'Centro de copiado', [['Hoja de papel', 30], ['Tóner', 12], ['Desgaste de la máquina', 8]]),
-      P('Impresión a color', 'Centro de copiado', [['Hoja de papel', 30], ['Tinta', 150], ['Desgaste de la máquina', 20]]),
+      P('Fotocopia blanco y negro', 'Centro de copiado', [['Resma de papel (500 hojas)', 14000, 500], ['Tóner', 78000, 8000], ['Desgaste de la máquina', 8]]),
+      P('Impresión a color', 'Centro de copiado', [['Resma de papel (500 hojas)', 14000, 500], ['Cartuchos de tinta', 150000, 1000], ['Desgaste de la máquina', 20]]),
       P('Escaneo de documento', 'Centro de copiado', [['Tiempo de atención', 150], ['Desgaste del equipo', 20]]),
       P('Formateo de computador', 'Servicios técnicos', [['Mano de obra', 25000], ['Programas y licencias', 5000]]),
       P('Memoria USB 32 GB', 'Venta de tecnología', [['Costo al proveedor', 18000]]),
@@ -407,7 +418,9 @@
   }
 
   function cur() { return S.products.find(function (p) { return p.id === S.sel; }); }
-  function costOf(p) { return p.rows.reduce(function (a, r) { return a + (parseFloat(r.value) || 0); }, 0); }
+  function rowCost(r) { var v = parseFloat(r.value) || 0, y = parseFloat(r.yield); return y > 0 ? v / y : v; }
+  function rowNote(r) { var y = parseFloat(r.yield); return y > 0 ? money(parseFloat(r.value) || 0) + ' ÷ ' + nf.format(y) : ''; }
+  function costOf(p) { return p.rows.reduce(function (a, r) { return a + rowCost(r); }, 0); }
   function stepV() { return Math.max(1, +S.set.step || 1); }
   function qtyV() { return Math.max(1, Math.floor(+S.set.qty) || 1); }
   function ceilStep(x) { return Math.ceil(x / stepV() - 1e-9) * stepV(); }
@@ -454,9 +467,11 @@
   function renderRows() {
     $('rows').innerHTML = cur().rows.map(function (r) {
       return '<div class="row" data-id="' + r.id + '">' +
-        '<input type="text" id="lbl-' + r.id + '" data-f="label" value="' + esc(r.label) + '" placeholder="Ej. Papel, tóner, mano de obra" aria-label="Concepto de costo">' +
-        '<div class="money"><span>$</span><input type="number" id="val-' + r.id + '" data-f="value" min="0" step="any" inputmode="decimal" value="' + esc(r.value) + '" aria-label="Valor del costo"></div>' +
-        '<button type="button" class="icon" data-act="rm" aria-label="Quitar este costo">×</button></div>';
+        '<input type="text" class="r-label" id="lbl-' + r.id + '" data-f="label" value="' + esc(r.label) + '" placeholder="Ej. Tóner, papel, mano de obra" aria-label="Concepto de costo">' +
+        '<div class="money"><span>$</span><input type="number" id="val-' + r.id + '" data-f="value" min="0" step="any" inputmode="decimal" value="' + esc(r.value) + '" placeholder="Pagaste" aria-label="Lo que pagaste"></div>' +
+        '<div class="money"><input type="number" id="yld-' + r.id + '" data-f="yield" min="0" step="any" inputmode="decimal" value="' + esc(r.yield) + '" placeholder="1" aria-label="Para cuántas unidades alcanza (copias, hojas, piezas)"><span>unid.</span></div>' +
+        '<div class="rc num">' + money(rowCost(r)) + '<small>' + rowNote(r) + '</small></div>' +
+        '<button type="button" class="icon r-rm" data-act="rm" aria-label="Quitar este costo">×</button></div>';
     }).join('');
   }
   function renderTotals() {
@@ -562,7 +577,9 @@
   $('p-cat').addEventListener('change', function (e) { cur().category = e.target.value; touch(); renderList(); });
   $('rows').addEventListener('input', function (e) {
     var row = e.target.closest('.row'); if (!row || !e.target.dataset.f) return;
-    cur().rows.find(function (r) { return r.id === row.dataset.id; })[e.target.dataset.f] = e.target.value;
+    var rr = cur().rows.find(function (r) { return r.id === row.dataset.id; });
+    rr[e.target.dataset.f] = e.target.value;
+    row.querySelector('.rc').innerHTML = money(rowCost(rr)) + '<small>' + rowNote(rr) + '</small>';
     touch(); refresh();
   });
   $('rows').addEventListener('click', function (e) {
@@ -581,7 +598,7 @@
     S.products.push(p); S.sel = p.id; $('q').value = ''; persist(); renderAll(); $('p-name').focus();
   });
   $('btn-dup').addEventListener('click', function () {
-    var o = cur(), p = { id: uid(), name: (o.name || 'Producto') + ' (copia)', category: o.category, ejemplo: false, rows: o.rows.map(function (r) { return { id: uid(), label: r.label, value: r.value }; }) };
+    var o = cur(), p = { id: uid(), name: (o.name || 'Producto') + ' (copia)', category: o.category, ejemplo: false, rows: o.rows.map(function (r) { return { id: uid(), label: r.label, value: r.value, yield: r.yield }; }) };
     S.products.push(p); S.sel = p.id; persist(); renderAll(); toast('Producto duplicado');
   });
   var delT = null;
