@@ -142,6 +142,15 @@
   .big { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; }
 
+  /* Resumen */
+  .summary { border-color: var(--accent); }
+  .summary .kpis { margin-bottom: 0; }
+  .summary .kpi .v { font-size: 1.6rem; }
+  .summary .note { margin: 12px 0 0; }
+  @media (min-width: 900px) and (min-height: 720px) {
+    .summary { position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 5; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+  }
+
   /* Insumos */
   details.sup > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   details.sup > summary::-webkit-details-marker { display: none; }
@@ -238,6 +247,20 @@
     </aside>
 
     <main class="main">
+      <section class="card summary" id="summary" aria-labelledby="h-sum">
+        <div class="card-head"><h2 id="h-sum">Resumen de <span id="sum-name"></span></h2></div>
+        <p class="empty" id="sum-empty">Agrega el costo del producto (paso 1) y elige un precio (paso 2) para ver aquí el costo final, el precio de venta y el descuento posible.</p>
+        <div id="sum-body">
+          <div class="kpis">
+            <div class="kpi"><div class="k">Costo final por unidad</div><div class="v num" id="s-cost"></div><div class="s num" id="s-cost-s"></div></div>
+            <div class="kpi hl"><div class="k">Precio de venta</div><div class="v num" id="s-price"></div><div class="s num" id="s-price-s"></div></div>
+            <div class="kpi"><div class="k">Ganancia por unidad</div><div class="v num" id="s-gain"></div><div class="s num" id="s-gain-s"></div></div>
+            <div class="kpi"><div class="k">Descuento máximo seguro</div><div class="v num" id="s-disc"></div><div class="s num" id="s-disc-s"></div></div>
+          </div>
+          <p class="note num" id="s-qty" hidden></p>
+        </div>
+      </section>
+
       <details class="card sup" id="sup-card" open>
         <summary><h2>Mis insumos</h2><span class="hint" style="color:var(--muted);font-size:.88rem">Escribe una vez lo que compras (tóner, papel, tinta) y para cuántas copias o unidades rinde. Los productos usan estos datos.</span></summary>
         <div class="srow-head" aria-hidden="true"><span>Insumo</span><span>Lo que pagas</span><span>Rinde para</span><span>Se cuenta en</span><span style="text-align:right">Cuesta cada una</span><span></span></div>
@@ -597,7 +620,32 @@
       return '<tr><td>' + d + '%</td><td class="r">' + money(v) + '</td><td class="r"><span class="pr">' + money(f) + '</span></td><td class="r' + (f < cost ? ' neg' : '') + '">' + money(f - cost) + '</td><td class="r' + (f < cost ? ' neg' : '') + '">' + pct(margin(f, cost)) + '</td><td><span class="pill ' + s.c + '">' + s.t + '</span></td></tr>';
     }).join('');
   }
-  function refresh() { renderList(); renderTotals(); renderPrices(); renderDiscount(); }
+  function choiceText() {
+    var c = S.set.choice, w = S.set.mode === 'venta' ? 'margen' : 'recargo';
+    if (c === 'manual') return 'el precio que escribiste';
+    return w + ' del ' + pct(c === 'custom' ? (+S.set.custom || 0) : +c);
+  }
+  function renderSummary() {
+    var p = cur(), cost = costOf(p), base = basePrice(cost), q = qtyV();
+    $('sum-name').textContent = p.name || 'producto sin nombre';
+    var ok = cost > 0 && base > 0;
+    $('sum-empty').hidden = ok; $('sum-body').hidden = !ok;
+    if (!ok) return;
+    var minM = Math.min(Math.max(+S.set.minMargin || 0, 0), 95);
+    var maxVal = Math.max(0, base - ceilStep(cost / (1 - minM / 100)));
+    var n = p.rows.filter(function (r) { return rowCost(r) > 0; }).length;
+    $('s-cost').textContent = money(cost);
+    $('s-cost-s').textContent = 'Suma de ' + n + (n === 1 ? ' costo' : ' costos');
+    $('s-price').textContent = money(base);
+    $('s-price-s').textContent = 'Con ' + choiceText() + ' (paso 2)';
+    $('s-gain').textContent = money(base - cost);
+    $('s-gain-s').textContent = 'Margen real ' + pct(margin(base, cost));
+    $('s-disc').textContent = pct(maxVal / base * 100);
+    $('s-disc-s').textContent = maxVal > 0 ? 'Hasta ' + money(maxVal) + ' · cobras mínimo ' + money(base - maxVal) : 'Sin espacio para rebajar';
+    $('s-qty').hidden = q === 1;
+    $('s-qty').textContent = 'Pedido de ' + nf.format(q) + ' unidades: costo ' + money(cost * q) + ' · vendes ' + money(base * q) + ' · ganancia ' + money((base - cost) * q);
+  }
+  function refresh() { renderList(); renderTotals(); renderPrices(); renderDiscount(); renderSummary(); }
   function renderAll() {
     var p = cur();
     $('p-name').value = p.name; $('p-cat').value = p.category;
